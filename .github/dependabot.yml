@@ -1,4 +1,4 @@
-# Keep pinned GitHub Actions current. Copied from Morrison-Lab/lds.
+# Keep pinned GitHub Actions current.
 #
 # Dependabot scans .github/workflows/ and opens a PR when a newer release of a
 # pinned action is available. This is what makes the tag-pin policy in

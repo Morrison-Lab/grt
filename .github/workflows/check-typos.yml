@@ -1,8 +1,8 @@
 # Misspellings on the lines a PR adds, via Morrison-Lab/gha's reusable
 # check-typos workflow (crate-ci/typos).
 #
-# This stands in for Morrison-Lab/epi204's check-spelling.yaml, which runs
-# spelling::spell_check_package() and needs an R package with a DESCRIPTION.
+# This stands in for an R spelling check (spelling::spell_check_package()),
+# which needs an R package with a DESCRIPTION.
 # This repository has neither, so the language-agnostic check is the one that fits.
 #
 # Correctly spelled terms typos misreads go in _typos.toml.

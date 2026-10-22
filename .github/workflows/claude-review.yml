@@ -83,21 +83,19 @@ jobs:
   # `/review` at the start of a PR comment dispatches a review of that PR by
   # re-entering the workflow_dispatch path below with `gh workflow run`: the
   # reusable workflow's jobs skip a raw issue_comment run. It needs this file
-  # on the default branch. Ported from Morrison-Lab/mln's
-  # `.github/workflows/claude-review.yml` (mln#49), whose comments give the
-  # reasoning; that job derives from Morrison-Lab/gha's
-  # `examples/claude-code-review.yml`. It is copied from mln rather than from
-  # gha's stub because the stub omits `pull-requests: read`, which a private
+  # on the default branch. The job derives from Morrison-Lab/gha's
+  # `examples/claude-code-review.yml`. It is not copied from gha's stub
+  # because the stub omits `pull-requests: read`, which a private
   # repository needs for the PR lookup (gha#612).
   #
-  # Deliberate differences from mln. First, the login allowlist admits
+  # Deliberate differences from gha's stub. First, the login allowlist admits
   # only claude[bot], the identity an agent session comments under (author
-  # association NONE); mln also admits cursor[bot], which bypasses the
+  # association NONE); cursor[bot] is left out, because it bypasses the
   # association check and has no user in a repository of answer keys.
   # Second, a PR that edits workflow YAML, or whose files cannot be
   # classified, gets a notice instead of a dispatch, as gha's stub has done
-  # since gha#921. mln still dispatches such a review from the default
-  # branch, where its checks miss the PR head and its shared concurrency
+  # since gha#921. Dispatching such a review from the default
+  # branch would miss the PR head in its checks, and its shared concurrency
   # group cancels the push-triggered review in flight.
   # A closed or merged PR is not dispatched either, as in gha's stub since
   # gha#932 (a review dispatched on a merged PR posted a CLEAN verdict
