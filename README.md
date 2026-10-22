@@ -6,7 +6,7 @@ Instructor-facing materials for **COURSE_NAME** (COURSE_CODE).
 It holds assessment material and solutions.
 
 This is the grading-repository template, `Morrison-Lab/grt`.
-It is the layout of [`Morrison-Lab/mlg`](https://github.com/Morrison-Lab/mlg) with the course content taken out.
+It is the layout of a working course grading repository with the course content taken out.
 Create a course's grading repository from it with
 `gh repo create Morrison-Lab/<name> --template Morrison-Lab/grt --private`,
 then do the first steps below.

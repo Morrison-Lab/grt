@@ -2,8 +2,7 @@
 # Writes the site's landing page, <site-dir>/index.html, linking to the two
 # renders beside it: assign/ (the student copy) and solution/ (the answer
 # key), and to the .qmd files students are given, in assign/student-qmd/.
-# Ported from Morrison-Lab/epi204's .github/scripts/create-landing-page.sh,
-# plus a noindex tag, since this site carries answer keys.
+# Adds a noindex tag, since this site carries answer keys.
 #
 #   tools/create_landing_page.sh <site-dir>
 set -eu

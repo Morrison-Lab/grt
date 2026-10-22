@@ -1,5 +1,5 @@
 # Thin caller of Morrison-Lab/gha's reusable semantic-line-break check.
-# Ported from Morrison-Lab/lds, which ported it from d-morrison/rme.
+# Ported from d-morrison/rme.
 #
 # Flags newly added prose lines that pack more than one sentence onto one
 # source line. It is diff-scoped (it reads only the lines a PR adds), so the
@@ -7,10 +7,10 @@
 # is no `push` or `workflow_dispatch` trigger: neither has a PR base to diff
 # against, so the reusable workflow would skip having checked nothing.
 #
-# Blocking, as in lds (Ezra, 2026-09-26): findings should produce CI errors,
+# Blocking: findings should produce CI errors,
 # not just warnings. Only lines the PR itself adds are ever in scope.
 #
-# `@v3`, as in lds: it diffs from the merge ref's first parent rather than the
+# `@v3`: it diffs from the merge ref's first parent rather than the
 # event payload's stale `base.sha`.
 
 name: Check new markdown lines for missing semantic breaks
