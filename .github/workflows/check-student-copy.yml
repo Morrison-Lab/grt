@@ -74,7 +74,8 @@ jobs:
       # Restores the exact package versions pinned in renv.lock (cached by
       # lockfile hash) instead of resolving latest from DESCRIPTION, so
       # renders stay reproducible.
-      - uses: r-lib/actions/setup-renv@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05 # v2.14.0
+      - if: hashFiles('renv.lock') != ''
+        uses: r-lib/actions/setup-renv@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05 # v2.14.0
 
       - name: Test the Pages guard
         run: bash tools/test_pages_guard.sh
@@ -92,7 +93,7 @@ jobs:
       # fragment names the filter in its own front matter. Render each one
       # alone, as an editor's Render button would, to prove that holds.
       - name: Render each question on its own
-        run: for f in exercises/*/_exr-*.qmd; do quarto render "$f" --to html; done
+        run: shopt -s nullglob; for f in exercises/*/_exr-*.qmd; do quarto render "$f" --to html; done
 
       - name: Install poppler-utils for PDF verification
         run: sudo apt-get update && sudo apt-get install -y poppler-utils

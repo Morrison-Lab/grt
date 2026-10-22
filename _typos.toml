@@ -2,5 +2,3 @@
 #
 # Each entry is a spelling typos reads as a mistake but that is kept on
 # purpose. Add one only after checking it really should stay.
-[default.extend-identifiers]
-FPR = "FPR"

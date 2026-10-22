@@ -17,7 +17,7 @@ cat > "$site/index.html" << 'HTMLEOF'
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex">
-  <title>the course - Homework and exams</title>
+  <title>COURSE_CODE - Homework and exams</title>
   <style>
     body { font-family: sans-serif; max-width: 600px; margin: 6em auto; text-align: center; color: #333; }
     h1 { font-size: 2em; margin-bottom: 0.25em; }
@@ -32,7 +32,7 @@ cat > "$site/index.html" << 'HTMLEOF'
   </style>
 </head>
 <body>
-  <h1>the course &ndash; Homework and exams</h1>
+  <h1>COURSE_CODE &ndash; Homework and exams</h1>
   <p>For instructors only. Never give students this address.</p>
   <div class="btn-group">
     <a class="btn" href="assign/">Assignments</a>

@@ -54,7 +54,6 @@ Handouts, homework and labs are things students read, and they still live here.
 
 Each of the first five folders holds one subdirectory per offering, named `<year>-<term>-<instructor>`.
 Past offerings go to the archive repository, not here.
-The `.gitkeep` files only keep the empty folders in git; delete one when the folder gets real content.
 
 ## Student records
 
@@ -69,3 +68,9 @@ They are FERPA education records, and the repository's secret and student-copy c
 | `check-student-test-report.yml` | Warns when a PR changes an assessment but adds no student-test report. |
 | `check-new-line-breaks.yml`, `check-typos.yml`, `check-ai-tells.yml`, `check-junk-files.yml`, `check-secrets.yml`, `lint-workflows.yml` | The lab's standard prose, spelling, junk-file, secret and workflow checks. |
 | `claude-review.yml`, `claude-bot.yml` | Automated PR review and the `@claude` agent. |
+
+## CI is red until the first assessment exists
+
+`check-student-copy.yml` needs at least one assessment source under `Homework/`, `Quizzes/` or `Exams/` and at least one `.sol` answer div, so it fails on an empty repository.
+Add a first assignment (and list it in `_quarto.yml`) before treating that failure as a problem.
+`setup-renv` runs only once `renv.lock` exists.
