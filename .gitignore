@@ -1,0 +1,56 @@
+# Rendered output. NOTE: unlike the notes repository, *.pdf is deliberately NOT
+# ignored here -- in the notes repository a PDF is render output, but here a PDF is often the
+# source (a scanned handout) or the exact artifact handed to students, which has
+# to be archived byte-for-byte for grade disputes.
+#
+# Unanchored, because assessment material is likely to be rendered per-directory
+# (Homework/_freeze/, Labs/_site/) rather than from a project root.
+_site/
+.quarto/
+# The assessment project's two render targets (see _quarto.yml): the student
+# copy and the answer key. Both are regenerated from the .qmd sources.
+_output/
+# A question rendered on its own writes its HTML beside the source.
+/exercises/**/*.html
+_freeze/
+*_files/
+site_libs/
+
+# LaTeX build artifacts
+*.aux
+*.fdb_latexmk
+*.fls
+*.log
+*.nav
+*.out
+*.snm
+*.synctex.gz
+*.toc
+
+# Office owner-lock files, created whenever a document is open
+~$*
+
+# Editor and OS metadata
+.DS_Store
+Thumbs.db
+desktop.ini
+.Rproj.user/
+.Rhistory
+.Rdata
+.vscode/
+__pycache__/
+*.pyc
+
+/.quarto/
+**/*.quarto_ipynb
+
+# clasp: the project file names the Apps Script project, and .clasprc.json
+# holds login tokens. Each person creates their own (Surveys/*/README.md).
+.clasp.json
+.clasprc.json
+
+# Agent scratch worktrees. A subagent dispatched with worktree isolation gets
+# one of these inside the checkout, and `git add -A` picks it up as a gitlink
+# to a repository no clone can resolve. Ignored so that cannot happen.
+# Scoped to worktrees/, not all of .claude/, which may track agent definitions.
+.claude/worktrees/

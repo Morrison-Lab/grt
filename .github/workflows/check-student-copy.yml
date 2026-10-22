@@ -1,0 +1,218 @@
+# Renders the assessments twice, the student copy and the answer
+# key, and checks that no solution reaches the student copy and every one
+# reaches the key. See CLAUDE.md, "Conventions".
+#
+# This is one of two workflows here that are not a Morrison-Lab/gha reusable
+# workflow call (the other is check-student-test-report.yml): gha's preview
+# workflows render one profile and do not check that Pages is private. The
+# student .qmd files do come from gha, through its student-qmd action.
+#
+# The first render is a bare `quarto render`, deliberately without
+# `--profile assign`. That is what a person running the default command gets,
+# so it is the render that has to be safe. If the default profile ever stopped
+# being `assign`, _output/assign/ would not exist and the check fails.
+# TinyTeX is installed with Quarto, so both HTML and PDF formats configured in
+# _quarto.yml are rendered and verified.
+# It also writes the .qmd files students are given into the student copy,
+# checks each against its source, and renders each alone
+# (Morrison-Lab/gha's student-qmd action).
+#
+# The `pages` job then publishes the two checked renders to GitHub Pages, as
+# Morrison-Lab/epi204 does: a push to main publishes the site root, and a pull
+# request gets a preview under pr-preview/pr-<N>/, removed when it closes.
+# Unlike epi204 it re-renders nothing: it deploys the artifacts `check`
+# uploaded, so only a render the check passed is ever published. And it
+# refuses to publish unless the Pages site is private (tools/pages_guard.sh),
+# because the site carries the answer keys.
+name: Check student copy
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, closed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    # A closing PR only needs its preview removed, which `pages` does alone.
+    if: github.event.action != 'closed'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # Full history, so tools/set-mtimes-from-git.py can date each page
+          # from its last commit; with no credentials left it cannot unshallow.
+          fetch-depth: 0
+
+      # The shared math macros that _macros.qmd includes. Only this
+      # submodule: Morrison-Lab/macros is public, so it clones without the
+      # credentials the checkout above did not keep, while notes is private
+      # and nothing rendered here needs it.
+      - name: Check out the latex-macros submodule
+        run: git submodule update --init latex-macros
+
+      - uses: quarto-dev/quarto-actions/setup@8a96df13519ee81fd526f2dfca5962811136661b # v2.2.0
+        with:
+          version: 1.10.18
+          tinytex: true
+
+      # R for exercises/homework .qmd files with R chunks, following
+      # Morrison-Lab/epi204's render-setup composite. use-public-rspm points
+      # installs at Posit's binary mirror, so a cache miss doesn't compile
+      # from source.
+      - uses: r-lib/actions/setup-r@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05 # v2.14.0
+        with:
+          use-public-rspm: true
+
+      # Restores the exact package versions pinned in renv.lock (cached by
+      # lockfile hash) instead of resolving latest from DESCRIPTION, so
+      # renders stay reproducible.
+      - uses: r-lib/actions/setup-renv@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05 # v2.14.0
+
+      - name: Test the Pages guard
+        run: bash tools/test_pages_guard.sh
+
+      - name: Test the page-date script
+        run: python3 tools/test_set_mtimes_from_git.py
+
+      - name: Render the student copy (default profile)
+        run: quarto render
+
+      - name: Render the answer key
+        run: quarto render --profile solution
+
+      # A question rendered on its own is outside the render list, so each
+      # fragment names the filter in its own front matter. Render each one
+      # alone, as an editor's Render button would, to prove that holds.
+      - name: Render each question on its own
+        run: for f in exercises/*/_exr-*.qmd; do quarto render "$f" --to html; done
+
+      - name: Install poppler-utils for PDF verification
+        run: sudo apt-get update && sudo apt-get install -y poppler-utils
+
+      - name: Check every render
+        run: python3 tools/check_student_copy.py --fragments
+
+      # The .qmd files students are given: includes inlined, answers and
+      # instructor comments removed. The action checks each one against its
+      # source with Quarto's Pandoc and renders each alone in an empty
+      # directory, to prove it needs nothing from the repository. They go
+      # inside the student copy, so they ship in its artifact and on the site
+      # under assign/student-qmd/. The sources are the ones
+      # tools/check_student_copy.py checks.
+      # A document that includes _macros.qmd carries the macro definitions
+      # into its student file, so the file renders anywhere. prune-macros
+      # keeps only the definitions the source uses, answers included
+      # (Morrison-Lab/gha#1035), so a student has the answer key's notation.
+      - name: Write, check and render the student .qmd files
+        uses: Morrison-Lab/gha/student-qmd@v3
+        with:
+          sources: Homework/*/[!_]*.qmd Quizzes/*/[!_]*.qmd Exams/*/[!_]*.qmd
+          output-dir: _output/assign/student-qmd
+          prune-macros: 'true'
+          index-title: Student .qmd files
+          index-back-href: ../../
+          install-quarto: 'false'
+
+      # Keep the two renders as separate artifacts, so the student copy can be
+      # downloaded and read without the answer key coming with it. They are
+      # uploaded only after the check passes, so a student-copy artifact never
+      # holds a render the check rejected. This repository is private, and so are its
+      # artifacts: only people with read access to the repository can download
+      # them.
+      - name: Upload the student copy
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: student-copy
+          path: _output/assign/
+          retention-days: 14
+
+      - name: Upload the answer key
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: answer-key
+          path: _output/solution/
+          retention-days: 14
+
+  pages:
+    needs: check
+    # Publish from main (a push, or a manual run on main), preview a same-repo
+    # PR, and remove a closed PR's preview. `always()` lets a closing PR through
+    # with `check` skipped; a failed or cancelled check publishes nothing.
+    if: >-
+      always() &&
+      (needs.check.result == 'success' ||
+       (github.event.action == 'closed' && needs.check.result == 'skipped')) &&
+      ((github.event_name != 'pull_request' && github.ref == 'refs/heads/main') ||
+       (github.event_name == 'pull_request' &&
+        github.event.pull_request.head.repo.full_name == github.repository))
+    # One writer per preview and one for the site root. Previews write only
+    # under pr-preview/, which the root publish leaves alone (clean-exclude).
+    concurrency:
+      group: ${{ github.event.repository.name }}-pages-${{ github.event.pull_request.number || 'main' }}
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pages: read
+      pull-requests: write
+    env:
+      ACTION: ${{ github.event.action == 'closed' && 'remove' || 'deploy' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Check that the Pages site is private
+        id: guard
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          status=$(curl -sS -o "$RUNNER_TEMP/pages.json" -w '%{http_code}' \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/pages")
+          bash tools/pages_guard.sh "$status" "$RUNNER_TEMP/pages.json" "$ACTION" >> "$GITHUB_OUTPUT"
+
+      - name: Download the student copy
+        if: steps.guard.outputs.deploy == 'true' && env.ACTION == 'deploy'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: student-copy
+          path: site/assign
+
+      - name: Download the answer key
+        if: steps.guard.outputs.deploy == 'true' && env.ACTION == 'deploy'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: answer-key
+          path: site/solution
+
+      - name: Write the landing page
+        if: steps.guard.outputs.deploy == 'true' && env.ACTION == 'deploy'
+        run: sh tools/create_landing_page.sh site
+
+      # qr-code is off: the default sends the preview URL to a third-party QR
+      # service, and this site's URL is not something to hand out.
+      - name: Deploy or remove the PR preview
+        if: steps.guard.outputs.deploy == 'true' && github.event_name == 'pull_request'
+        uses: rossjrw/pr-preview-action@ffa7509e91a3ec8dfc2e5536c4d5c1acdf7a6de9 # v1.8.1
+        with:
+          source-dir: site/
+          action: ${{ env.ACTION }}
+          pages-base-url: ${{ steps.guard.outputs.base-url }}
+          qr-code: 'false'
+
+      - name: Publish the site
+        if: steps.guard.outputs.deploy == 'true' && github.event_name != 'pull_request'
+        uses: JamesIves/github-pages-deploy-action@fa24774553152dd7873cd16ebd8d959b010c5445 # v4.9.0
+        with:
+          folder: site/
+          clean-exclude: pr-preview/
+          force: false

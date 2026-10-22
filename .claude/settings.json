@@ -1,0 +1,53 @@
+{
+  "permissions": {
+    "deny": [
+      "Bash(canvas users:*)",
+      "Bash(canvas enrollments:*)",
+      "Bash(canvas submissions:*)",
+      "Bash(canvas grades:*)",
+      "Bash(canvas analytics:*)",
+      "Bash(canvas account-analytics:*)",
+      "Bash(canvas account-reports:*)",
+      "Bash(canvas audit:*)",
+      "Bash(canvas history:*)",
+      "Bash(canvas conversations:*)",
+      "Bash(canvas comm-messages:*)",
+      "Bash(canvas comm-channels:*)",
+      "Bash(canvas observees:*)",
+      "Bash(canvas temporary-enrollment-pairings:*)",
+      "Bash(canvas eportfolios:*)",
+      "Bash(canvas course-extensions:*)",
+      "Bash(canvas peer-reviews:*)",
+      "Bash(canvas overrides:*)",
+      "Bash(canvas account-logins:*)",
+      "Bash(canvas quizzes submissions:*)",
+      "Bash(canvas quizzes reports:*)",
+      "Bash(canvas quizzes statistics:*)",
+      "Bash(canvas quizzes extensions:*)",
+      "Bash(canvas discussions entries:*)",
+      "Bash(canvas discussions entry-list:*)",
+      "Bash(canvas discussions replies:*)",
+      "Bash(canvas discussions view:*)",
+      "Bash(canvas groups members:*)",
+      "Bash(canvas groups memberships:*)",
+      "Bash(canvas groups users:*)",
+      "Bash(canvas groups activity-stream:*)",
+      "Bash(canvas polls submissions:*)",
+      "Bash(canvas outcomes results:*)",
+      "Bash(canvas collaborations members:*)",
+      "Bash(canvas quizzes assignment-overrides:*)",
+      "Bash(canvas live-assessments results:*)",
+      "Bash(canvas appointment-groups users:*)",
+      "Bash(canvas groups assignment-override:*)",
+      "Bash(canvas mcp:*)"
+    ]
+  },
+  "extraKnownMarketplaces": {
+    "Morrison-Lab": {
+      "source": {
+        "source": "github",
+        "repo": "Morrison-Lab/ai-config"
+      }
+    }
+  }
+}

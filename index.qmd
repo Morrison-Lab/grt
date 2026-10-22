@@ -1,0 +1,26 @@
+---
+title: "COURSE_CODE homework and exams"
+format: html
+---
+
+::: {.callout-warning}
+For instructors' eyes only.
+This site is private to people with access to this repository;
+never give students its address.
+:::
+
+::: {.content-visible when-profile="solution"}
+This is the **answer key**: each question shows its solution.
+:::
+
+::: {.content-visible when-profile="assign"}
+This is the **student copy**: each question as students receive it, with no solutions.
+:::
+
+## Homework
+
+*(none yet)*
+
+## Exams
+
+*(none yet)*

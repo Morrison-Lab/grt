@@ -1,0 +1,7 @@
+# Student copy: `.sol` divs are dropped.
+project:
+  output-dir: _output/assign
+
+# Instructor notes in HTML comments stay out of the student copy's page source.
+filters:
+  - tools/drop-html-comments.lua

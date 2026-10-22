@@ -1,0 +1,29 @@
+# Misspellings on the lines a PR adds, via Morrison-Lab/gha's reusable
+# check-typos workflow (crate-ci/typos).
+#
+# This stands in for Morrison-Lab/epi204's check-spelling.yaml, which runs
+# spelling::spell_check_package() and needs an R package with a DESCRIPTION.
+# This repository has neither, so the language-agnostic check is the one that fits.
+#
+# Correctly spelled terms typos misreads go in _typos.toml.
+# notes/ is a submodule gitlink, not files, but it is excluded anyway so a
+# future checkout of it is never scanned from here.
+# A manual dispatch scans the whole tree rather than a diff.
+name: Check typos
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  check:
+    permissions:
+      contents: read
+    uses: Morrison-Lab/gha/.github/workflows/check-typos.yml@v2
+    with:
+      globs: '*.md *.qmd *.py'
+      paths-ignore: 'notes/**'
+      base-ref: ${{ github.event_name == 'workflow_dispatch' && 'all' || '' }}

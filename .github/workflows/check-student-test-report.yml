@@ -1,0 +1,40 @@
+# Warns when a PR changes a homework, exam, quiz, lab or exercises/ question
+# but adds no student-test report under reports/student-test/ (CLAUDE.md,
+# "Conventions"). Warn-only: a PR can pass with a note, since the report may be
+# linked from another PR; make it blocking by adding --fail to the step below.
+
+name: Check student-test report
+
+on:
+  pull_request:
+    paths:
+      - "Homework/**"
+      - "Exams/**"
+      - "Quizzes/**"
+      - "Labs/**"
+      - "exercises/**"
+      - "reports/student-test/**"
+      - "tools/check_student_test_report.py"
+      - "tools/test_check_student_test_report.py"
+      - ".github/workflows/check-student-test-report.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Self-test the checker
+        run: python3 tools/test_check_student_test_report.py
+
+      - name: Flag assessments changed without a student-test report
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: python3 tools/check_student_test_report.py --base "origin/${BASE_REF}"

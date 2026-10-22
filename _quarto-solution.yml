@@ -1,0 +1,4 @@
+# Answer key: `.sol` divs render as collapsible "Solution" callouts.
+# Render with `quarto render --profile solution`.
+project:
+  output-dir: _output/solution

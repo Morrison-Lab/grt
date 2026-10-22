@@ -1,0 +1,12 @@
+<!--
+The lab's shared math macros (Morrison-Lab/macros, in the latex-macros
+submodule). An assessment document includes this file once, before its first
+math; Pandoc then expands the macros in every format, and the student .qmd
+made from the document carries the definitions with it.
+The include path starts with / because Quarto resolves an include inside an
+included file against the document being rendered, not against this file.
+A fragment under exercises/ does not include this file: it names
+tools/expand-math-macros.lua in its front matter (see exercises/README.md).
+-->
+
+{{< include /latex-macros/macros.qmd >}}

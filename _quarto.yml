@@ -1,0 +1,36 @@
+# Quarto project for the course's assessments: homework, quizzes, and exams.
+# Each question lives once, in exercises/, with its answer beside it in a
+# `.sol` div; the documents under Homework/, Quizzes/ and Exams/ pull
+# questions in with {{< include >}}.
+#
+# The coatless-quarto/assign filter shows `.sol` divs only under the
+# `solution` profile. The default profile is `assign`, so a bare
+# `quarto render` produces the student copy, and the two profiles write to
+# different output directories. See CLAUDE.md, "Conventions".
+#
+# The render list is explicit so this project never touches the notes/
+# submodule or Surveys/. Add each new assignment or exam to the navbar below
+# as well as to the render list.
+project:
+  type: website
+  # Page dates come from git, not the checkout time; see the script.
+  pre-render: tools/set-mtimes-from-git.py
+  render:
+    - index.qmd
+    # Add one glob per offering, for example:
+    # - Homework/2026-fall-instructor/*.qmd
+    # - Quizzes/2026-fall-instructor/*.qmd
+    # - Exams/2026-fall-instructor/*.qmd
+
+website:
+  title: "COURSE_CODE - Homework and exams"
+  reader-mode: true
+  navbar:
+    right:
+      - text: "Home"
+        href: index.qmd
+      # Add a menu per assessment type once it has pages, for example:
+      # - text: "Homework"
+      #   menu:
+      #     - text: "Homework 1"
+      #       href: Homework/2026-fall-instructor/hw1.qmd

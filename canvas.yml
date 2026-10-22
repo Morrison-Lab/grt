@@ -1,0 +1,26 @@
+# Canvas course config for Morrison-Lab/teaching-tools canvas/sync_assignments.py.
+# Each listed file with a `canvas:` key in its front matter becomes one Canvas
+# assignment, matched by name (the file's title unless canvas.name is set).
+# Attachment paths are relative to this file; see CANVAS.md for how to run it.
+url: https://CANVAS_HOST
+course_id: 0
+attachments_folder: Homework
+# Shown before the attachment links, only on an assignment that has attachments.
+attachments_intro: |
+  <p>The homework comes in two files:</p>
+  <ul>
+  <li>The <strong>PDF</strong> is the assignment.</li>
+  <li>The <strong>.qmd</strong> file is the same assignment as a Quarto document.
+  If you want to use Quarto, you can write your answers in it and render it to PDF.
+  Using Quarto is optional.</li>
+  </ul>
+  <p>Download them here:</p>
+files:
+  - Homework/OFFERING/hw*.qmd
+defaults:
+  assignment_group: Homework
+  submission_types: [online_upload]
+  allowed_extensions: [pdf]
+  description: |
+    <p><strong>Submit your homework here as one PDF.</strong>
+    Show your work, and include all code you used.</p>

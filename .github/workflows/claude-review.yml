@@ -1,0 +1,305 @@
+# Caller for Morrison-Lab/gha's reusable Claude PR review workflow.
+# Automatic reviews run on in-repo PR opens, updates, reopens and draft->ready
+# transitions. The callee skips several cases, and this list is the ones worth
+# knowing before relying on a review having happened rather than all of them.
+# A run that skips reports `skipped` (when no job runs at all), `success`
+# (when the jobs run and stand down), or `cancelled` (when a newer push
+# supersedes it), and one case reddens. So no conclusion on its own is
+# evidence that something read the diff -- each case below says which it
+# produces.
+#
+# The first three are gated in the `if:` of the three jobs that key on the
+# event -- `preempt-previous`, `gather-context` and `claude-review`. The other
+# three jobs gate on those results instead, so a skip cascades.
+#
+# - A DRAFT PR, on the automatic `pull_request` path, which those jobs require
+#   `pull_request.draft == false` for. So a draft is reviewed automatically
+#   only once it is marked ready. A review dispatched through
+#   `workflow_dispatch` (as claude-bot.yml does for a PR its agent pushes to)
+#   skips that check, so such a draft can still be reviewed.
+# - Any PR event whose SENDER is a bot, which those jobs require
+#   `sender.type != 'Bot'` for. A PR that a bot identity opens, reopens, marks
+#   ready or pushes to is not reviewed automatically.
+# - A PR FROM A FORK, which those jobs require
+#   `head.repo.full_name == github.repository` for.
+#
+#   Those three produce a `skipped` conclusion: no job runs, so nothing is
+#   left to report `success`.
+#
+#   A push made with `GITHUB_TOKEN` is a fourth way to get no review, by a
+#   different route -- it fires no `synchronize` event at all, so no run is
+#   created for the sender gate to evaluate. `claude.yml` pushes with
+#   `WORKFLOW_TOKEN || GITHUB_TOKEN`, and this organization sets
+#   `WORKFLOW_TOKEN`, so in this repository the agent's push does fire
+#   `synchronize`, under the token owner's identity. claude-bot.yml
+#   re-dispatches a review regardless rather than depending on which token
+#   was in scope.
+# - A PR that edits `.github/workflows/*.yml`, unless the callee can first
+#   replace the PR-head workflow tree with the default branch's copy (gha#598).
+#   While the default branch has no `.github/workflows` tree at all, that
+#   restore cannot succeed and every re-run skips the same way, posting
+#   "No review ran" under a `success` conclusion. Once workflows exist on the
+#   default branch a re-run recovers. Filed as gha#904.
+# - A missing `CLAUDE_CODE_OAUTH_TOKEN`, which a pre-flight step catches, so
+#   every model step is skipped. Or an exhausted quota, which nothing
+#   catches in advance: the model step runs and its execution file is parsed
+#   afterwards (gha#396, gha#520). Both end with `require-review` gray under
+#   the same `success` conclusion as the case above, so a green run here
+#   reports the same thing whether or not model time was spent.
+# - A MALFORMED credential, which is the one case here that does not go
+#   quietly: the callee treats it as a configuration defect rather than an
+#   account condition, exits 1, and reddens `require-review`.
+# - A model job cancelled by the callee's own `cancel-in-progress`, when a
+#   newer push supersedes it. The run reports `cancelled`, a fourth
+#   conclusion, and `require-review` reads it as a graceful skip (gha#585),
+#   so the superseded commit is simply never reviewed.
+#
+# Three ways to start a review, so a skip on the automatic path is not a dead
+# end:
+# - `pull_request` events, subject to the skips above.
+# - `workflow_dispatch` with a `pr_number`, for explicit redispatches from
+#   claude-bot.yml.
+# - a `/review` comment on a PR, handled by the dispatch-on-comment job below.
+#   It is the only review-request route an agent session has.
+#
+# NOTE: no top-level `concurrency:` block. The reusable workflow manages per-PR
+# concurrency on its own job; a PR-scoped group here deadlocks against it
+# (gha#437).
+name: Claude Code Review
+
+on:
+  pull_request:
+    types: [opened, synchronize, ready_for_review, reopened]
+  issue_comment:
+    types: [created]
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        description: 'Pull request number to review'
+        required: true
+        type: string
+
+jobs:
+  # `/review` at the start of a PR comment dispatches a review of that PR by
+  # re-entering the workflow_dispatch path below with `gh workflow run`: the
+  # reusable workflow's jobs skip a raw issue_comment run. It needs this file
+  # on the default branch. Ported from Morrison-Lab/mln's
+  # `.github/workflows/claude-review.yml` (mln#49), whose comments give the
+  # reasoning; that job derives from Morrison-Lab/gha's
+  # `examples/claude-code-review.yml`. It is copied from mln rather than from
+  # gha's stub because the stub omits `pull-requests: read`, which a private
+  # repository needs for the PR lookup (gha#612).
+  #
+  # Deliberate differences from mln. First, the login allowlist admits
+  # only claude[bot], the identity an agent session comments under (author
+  # association NONE); mln also admits cursor[bot], which bypasses the
+  # association check and has no user in a repository of answer keys.
+  # Second, a PR that edits workflow YAML, or whose files cannot be
+  # classified, gets a notice instead of a dispatch, as gha's stub has done
+  # since gha#921. mln still dispatches such a review from the default
+  # branch, where its checks miss the PR head and its shared concurrency
+  # group cancels the push-triggered review in flight.
+  # A closed or merged PR is not dispatched either, as in gha's stub since
+  # gha#932 (a review dispatched on a merged PR posted a CLEAN verdict
+  # without reading anything); here it also gets a notice on the PR.
+  dispatch-on-comment:
+    if: >-
+      github.event_name == 'issue_comment' &&
+      github.event.issue.pull_request &&
+      startsWith(github.event.comment.body, '/review') &&
+      (contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association) ||
+      contains(fromJSON('["claude[bot]"]'), github.event.comment.user.login))
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      actions: write        # dispatch this workflow via `gh workflow run`
+      issues: write         # acknowledge the /review comment
+      pull-requests: read
+    steps:
+      - name: Parse this workflow's ref
+        id: this-wf
+        uses: Morrison-Lab/gha/.github/actions/parse-workflow-ref@v2
+        with:
+          workflow-ref: ${{ github.workflow_ref }}
+
+      - name: Classify whether this PR edits workflow YAML
+        id: wf-edits
+        continue-on-error: true
+        uses: Morrison-Lab/gha/.github/actions/detect-pr-workflow-edits@v2
+        with:
+          pr-number: ${{ github.event.issue.number }}
+          caller-workflow-path: ${{ steps.this-wf.outputs.path }}
+
+      - name: Dispatch a review for the commented PR
+        id: dispatch
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.issue.number }}
+          WF_PATH: ${{ steps.this-wf.outputs.path }}
+          COMMENT_BODY: ${{ github.event.comment.body }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          WF_EDITS: ${{ steps.wf-edits.outputs.workflow_edits }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          set -euo pipefail
+          post_notice() {
+            if printf '%s' "$1" | jq -Rs '{body: .}' \
+                 | gh api "repos/$REPO/issues/$PR_NUMBER/comments" \
+                     --method POST \
+                     -H "Content-Type: application/json" \
+                     --input - > /dev/null; then
+              echo "notice_posted=true" >> "$GITHUB_OUTPUT" \
+                || echo "::warning::Could not record notice delivery for PR #$PR_NUMBER."
+            else
+              echo "::warning::Could not post a notice to PR #$PR_NUMBER."
+            fi
+          }
+          shopt -s nocasematch
+          if [[ ! "$COMMENT_BODY" =~ ^/review([[:space:]]|$) ]]; then
+            shopt -u nocasematch
+            echo "Comment does not start with a standalone '/review' command; skipping dispatch."
+            post_notice ":grey_question: No review was dispatched: the command has to be \`/review\` on its own, followed by whitespace or the end of the line."
+            exit 0
+          fi
+          shopt -u nocasematch
+          WF_FILE=$(basename "$WF_PATH")
+          if ! PR_JSON=$(gh api "repos/$REPO/pulls/$PR_NUMBER"); then
+            echo "::error::Could not read PR #$PR_NUMBER; no review was dispatched."
+            post_notice ":warning: \`/review\` received, but reading this PR failed, so no review was dispatched. See the [dispatch run]($RUN_URL)."
+            exit 1
+          fi
+          if [ "$(jq -r '.state' <<< "$PR_JSON")" = "closed" ] || [ "$(jq -r '.merged' <<< "$PR_JSON")" = "true" ]; then
+            echo "::notice::PR #$PR_NUMBER is closed or merged; skipping review dispatch (gha#932)."
+            post_notice ":information_source: \`/review\` was not dispatched: this PR is closed or merged."
+            exit 0
+          fi
+          PR_BRANCH=$(jq -r '.head.ref' <<< "$PR_JSON")
+          PR_HEAD_REPO=$(jq -r '.head.repo.full_name' <<< "$PR_JSON")
+          echo "Dispatching $WF_FILE to review PR #$PR_NUMBER ($PR_BRANCH) (/review comment)."
+          DISPATCH_REF="$PR_BRANCH"
+          if [ "$PR_HEAD_REPO" != "$REPO" ]; then
+            echo "::notice::PR #$PR_NUMBER is from a fork ($PR_HEAD_REPO); dispatching $WF_FILE from $DEFAULT_BRANCH."
+            DISPATCH_REF="$DEFAULT_BRANCH"
+          fi
+          if [ -z "$PR_BRANCH" ] || [ "$PR_BRANCH" = "null" ]; then
+            echo "::notice::PR #$PR_NUMBER has no resolvable head ref; dispatching $WF_FILE from $DEFAULT_BRANCH."
+            DISPATCH_REF="$DEFAULT_BRANCH"
+          fi
+          if [ "$WF_EDITS" != "false" ]; then
+            if [ "$WF_EDITS" = "true" ]; then
+              reason="this PR edits workflow files (\`.github/workflows/*.yml\`)"
+            else
+              reason="this job could not tell whether this PR edits workflow files"
+            fi
+            echo "::notice::PR #$PR_NUMBER: $reason; skipping review dispatch (gha#921)."
+            post_notice ":warning: \`/review\` was not dispatched: $reason. A dispatched review would have to run from the default branch, where its checks cannot reach this PR's head, and it would cancel any review already running on a push (gha#921). Push a commit to get a review of the new head."
+            exit 0
+          fi
+          if [ -z "$DISPATCH_REF" ] || [ "$DISPATCH_REF" = "null" ]; then
+            echo "::error::Could not resolve a ref to dispatch $WF_FILE for PR #$PR_NUMBER."
+            post_notice ":warning: \`/review\` received, but no branch could be resolved to dispatch the review from, so none started. See the [dispatch run]($RUN_URL)."
+            exit 1
+          fi
+          if ! gh workflow run "$WF_FILE" --repo "$REPO" --ref "$DISPATCH_REF" -f pr_number="$PR_NUMBER"; then
+            echo "::error::Dispatching $WF_FILE for PR #$PR_NUMBER failed; a review may or may not have started."
+            post_notice ":warning: \`/review\` received, but the dispatch call failed, so a review has probably not started. See the [dispatch run]($RUN_URL)."
+            exit 1
+          fi
+          echo "dispatched=true" >> "$GITHUB_OUTPUT" \
+            || echo "::warning::Could not record the dispatch for PR #$PR_NUMBER."
+          post_notice ":mag: \`/review\` received --- dispatched a Claude review of this PR (see the [dispatch run]($RUN_URL)). The review posts as its own comment when it finishes."
+
+      - name: Report a dispatch outcome that never reached the PR
+        if: ${{ always() && steps.dispatch.outputs.notice_posted != 'true' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.issue.number }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          DISPATCHED: ${{ steps.dispatch.outputs.dispatched }}
+        run: |
+          set -uo pipefail
+          if [ "$DISPATCHED" = "true" ]; then
+            body=":warning: \`/review\` received and a review was dispatched, but this job could not confirm that on the PR. The review may still post its own comment. See the [dispatch run]($RUN_URL)."
+          else
+            body=":warning: \`/review\` received, but this job could not confirm that a review started. See the [dispatch run]($RUN_URL)."
+          fi
+          printf '%s' "$body" | jq -Rs '{body: .}' \
+            | gh api "repos/$REPO/issues/$PR_NUMBER/comments" \
+                --method POST \
+                -H "Content-Type: application/json" \
+                --input - > /dev/null \
+            || echo "::warning::Could not post the dispatch-outcome notice."
+
+  review:
+    if: github.event_name != 'issue_comment'
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: write
+      # No `id-token: write`. Every callee job at v2 declares its own
+      # `permissions:` block without it, so a grant here would reach no job and
+      # be inert. It is left out to keep this ceiling no wider than gha's
+      # README recommends; the OIDC hazard the callee's header describes
+      # (gha#580) is a job-level one this file cannot affect.
+      actions: read   # lets the reviewer read CI status (github_ci MCP server)
+      # The v3 callee requests `checks: read` for its review job (gha#833), so
+      # the check-runs reads `check-pr-fully-clean.py` makes inside the review
+      # succeed. On v2 they returned 403.
+      checks: read
+    uses: Morrison-Lab/gha/.github/workflows/claude-code-review.yml@v3
+    secrets:
+      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      SUBMODULES_TOKEN: ${{ secrets.SUBMODULES_TOKEN }}
+    with:
+      pr-number: ${{ github.event.pull_request.number || inputs.pr_number }}
+      # Only `latex-macros` (Morrison-Lab/macros) is checked out. It is public,
+      # so the callee clones it anonymously, and the reviewer can confirm that
+      # a macro a PR uses is defined. The optional `notes/` submodule (the
+      # course's student-facing notes repository) is private and no
+      # SUBMODULES_TOKEN is set, so `submodule-paths` leaves it out. A PR that
+      # only advances the `notes` pin reaches the reviewer as one opaque
+      # gitlink SHA, which the addendum below tells it to say plainly.
+      checkout-submodules: true
+      submodule-paths: latex-macros
+      prompt-addendum: |
+        ## What this repository is
+
+        The instructor-facing half of a course's repository split: assessment
+        material, answer keys and solutions. It is private and stays private.
+        Its student-facing sibling (the notes repository) may be public.
+
+        ## Check this before anything else
+
+        Anything that reveals an answer to something being graded belongs
+        here and must never reach the notes repository. Flag any file or claim
+        in this diff that puts an answer, key, rubric or ungiven quiz or exam
+        text where students can read it, and any README or inventory that
+        says something is safe to hand out without the file to back it up.
+        A file in the right directory is not thereby safe: stored notebook
+        outputs, hidden slides and slide-deck exercise work can all carry
+        answers. Flag any instruction that tells a reader to edit or commit
+        inside the `notes/` submodule.
+
+        Flag student records (rosters, gradebooks, submissions, survey
+        response exports, Canvas exports) in any diff: they are FERPA
+        education records and do not belong in the repository at all.
+
+        **A pull request that only advances the `notes` submodule pin reaches
+        you as one opaque gitlink SHA.** You cannot review what changed. Say
+        so plainly rather than approving it as though you had.
+
+        ## Past offerings and other courses' material
+
+        This repository holds the current offering only. A diff that adds a
+        past offering or another course's material is a finding: it belongs
+        in the archive repository. An assignment and its solutions belong in
+        separate files unless the answer sits beside its question in
+        `exercises/`.
+
+        ## Prose here makes checkable claims
+
+        READMEs carry counts, sweep results and file inventories. Derive a
+        number from the tree rather than reading past it.

@@ -1,0 +1,26 @@
+* text=auto
+
+*.pdf  binary
+*.docx binary
+*.xlsx binary
+*.pptx binary
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+
+# Per-offering course material that is imported is archived byte-for-byte as its
+# instructor delivered it, so line endings are not normalized under it: some
+# source files are CRLF, and rewriting them would make the archive differ from
+# what it claims to reproduce. (Measured: L26_pytorch.py was silently converted.)
+Handouts/*/** -text
+Homework/*/** -text
+Labs/*/**     -text
+Quizzes/*/**  -text
+Exams/*/**    -text
+
+# ... except the READMEs written here rather than imported.
+Handouts/*/**/README.md text
+Homework/*/**/README.md text
+Labs/*/**/README.md     text
+Quizzes/*/**/README.md  text
+Exams/*/**/README.md    text
