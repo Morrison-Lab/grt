@@ -217,8 +217,23 @@ def check_fragments(render_check: bool) -> list[str]:
     return failures
 
 
+def is_empty_repo() -> bool:
+    """True when no `.qmd` file exists yet under an assessment folder or `exercises/`.
+
+    A misspelled folder or a source in the wrong place still has a `.qmd`,
+    so it is not empty and the missing-sources error below still fires.
+    """
+    return not any(
+        any(ROOT.glob(f"{folder}/**/*.qmd"))
+        for folder in ("Homework", "Quizzes", "Exams", "exercises")
+    )
+
+
 def main() -> int:
     render_check = "--fragments" in sys.argv[1:]
+    if is_empty_repo():
+        print("No assessments or exercises yet, so there is nothing to check.")
+        return 0
     if not SOURCES:
         print("::error::no assessment sources found under Homework/, Quizzes/ or Exams/")
         return 1

@@ -69,12 +69,13 @@ They are FERPA education records, and the repository's secret and student-copy c
 | `check-new-line-breaks.yml`, `check-typos.yml`, `check-ai-tells.yml`, `check-junk-files.yml`, `check-secrets.yml`, `lint-workflows.yml` | The lab's standard prose, spelling, junk-file, secret and workflow checks. |
 | `claude-review.yml`, `claude-bot.yml` | Automated PR review and the `@claude` agent. |
 
-## CI is red until the first assessment exists
+## The student-copy check passes on an empty repository
 
-`check-student-copy.yml` needs at least one assessment source under `Homework/`, `Quizzes/` or `Exams/`,
+`check-student-copy.yml` passes with a note while there is no `.qmd` file under
+`Homework/`, `Quizzes/`, `Exams/` or `exercises/`.
+Once one exists, the check needs at least one assessment source,
 at least one `.sol` answer div,
-and at least one `exercises/<topic>/_exr-*.qmd` question,
-so it fails on an empty repository.
-Add a first assignment (and list it in `_quarto.yml`) before treating that failure as a problem.
+and at least one `exercises/<topic>/_exr-*.qmd` question.
+List the first assignment in `_quarto.yml`.
 `setup-renv` runs only once `renv.lock` exists,
 so run `renv::snapshot()` before the first assessment with R chunks.
