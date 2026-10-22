@@ -71,6 +71,6 @@ They are FERPA education records, and the repository's secret and student-copy c
 
 ## CI is red until the first assessment exists
 
-`check-student-copy.yml` needs at least one assessment source under `Homework/`, `Quizzes/` or `Exams/` and at least one `.sol` answer div, so it fails on an empty repository.
+`check-student-copy.yml` needs at least one assessment source under `Homework/`, `Quizzes/` or `Exams/` at least one `.sol` answer div, and at least one `exercises/<topic>/_exr-*.qmd` question, so it fails on an empty repository.
 Add a first assignment (and list it in `_quarto.yml`) before treating that failure as a problem.
 `setup-renv` runs only once `renv.lock` exists.
