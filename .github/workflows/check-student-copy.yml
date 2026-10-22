@@ -112,7 +112,10 @@ jobs:
       # into its student file, so the file renders anywhere. prune-macros
       # keeps only the definitions the source uses, answers included
       # (Morrison-Lab/gha#1035), so a student has the answer key's notation.
+      # The action raises an error when no source matches, so it is skipped
+      # until the first assessment exists.
       - name: Write, check and render the student .qmd files
+        if: hashFiles('Homework/*/[!_]*.qmd', 'Quizzes/*/[!_]*.qmd', 'Exams/*/[!_]*.qmd') != ''
         uses: Morrison-Lab/gha/student-qmd@v3
         with:
           sources: Homework/*/[!_]*.qmd Quizzes/*/[!_]*.qmd Exams/*/[!_]*.qmd
