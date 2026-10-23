@@ -48,7 +48,8 @@ When a task needs one of these, stop and hand that step to the instructor.
   and `coatless-quarto/custom-callout` colors it; both are configured in `_quarto.yml`.
   `custom-callout` publishes no license, so `tools/install-extensions.py` fetches it at a pinned commit
   as the first `pre-render` step, and it is git-ignored.
-  The PDF keeps Quarto's own headings. The `.sol` answer divs stay the assign filter's job.
+  The PDF keeps Quarto's own headings.
+  The `.sol` answer divs stay the assign filter's job.
 
 - **Answer beside the question.**
   Each question is written once in `exercises/`, with its answer in a `.sol` div.
