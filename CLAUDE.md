@@ -43,6 +43,14 @@ When a task needs one of these, stop and hand that step to the instructor.
 
 ## Conventions
 
+- **Theorem-type and exercise divs render as callouts in HTML**, as in `lds`, `rme` and `epi204`.
+  `callouty-theorem` (vendored under `_extensions/Morrison-Lab/`) wraps each `#exr-`, `#def-`, `#exm-`, `#thm-` ... div in a callout,
+  and `coatless-quarto/custom-callout` colors it; both are configured in `_quarto.yml`.
+  `custom-callout` publishes no license, so `tools/install-extensions.py` fetches it at a pinned commit
+  as the first `pre-render` step, and it is git-ignored.
+  The PDF keeps Quarto's own headings.
+  The `.sol` answer divs stay the assign filter's job.
+
 - **Answer beside the question.**
   Each question is written once in `exercises/`, with its answer in a `.sol` div.
   The default Quarto profile is `assign`, which hides `.sol` divs, so a bare `quarto render` produces the student copy.
