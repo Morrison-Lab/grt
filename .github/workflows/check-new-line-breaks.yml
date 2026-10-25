@@ -24,6 +24,7 @@ jobs:
       contents: read
     uses: Morrison-Lab/gha/.github/workflows/check-new-line-breaks.yml@v3
     with:
+      runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
       # Space-separated git pathspecs. The upstream default is `*.md` alone;
       # the prose here lives in `.qmd` too.
       globs: '*.md *.qmd'
