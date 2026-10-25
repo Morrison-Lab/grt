@@ -40,8 +40,14 @@ permissions:
 jobs:
   check:
     # A closing PR only needs its preview removed, which `pages` does alone.
-    if: github.event.action != 'closed'
-    runs-on: ubuntu-latest
+    # A PR from a fork is not rendered: this job runs the PR's own scripts and
+    # renders on a private self-hosted runner, so it runs only for a branch of
+    # this repository (the `pages` job has the same guard).
+    if: >-
+      github.event.action != 'closed' &&
+      (github.event_name != 'pull_request' ||
+       github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -58,7 +64,27 @@ jobs:
       - name: Check out the latex-macros submodule
         run: git submodule update --init latex-macros
 
+      # On a hosted runner the tools are installed by the actions below. A
+      # self-hosted runner (vars.CI_RUNNER set) has no passwordless sudo, which
+      # those actions use, so it carries Quarto, TinyTeX, R and poppler
+      # already; this step checks them and puts TinyTeX on the PATH.
+      - name: Use the toolchain installed on the runner
+        if: vars.CI_RUNNER != ''
+        run: |
+          set -eu
+          want=1.10.18 # keep equal to the version in the setup step below
+          have=$(quarto --version 2> /dev/null || echo none)
+          if [ "$have" != "$want" ]; then
+            echo "::error::The runner needs Quarto $want; it has $have."
+            exit 1
+          fi
+          for tool in Rscript pdftotext pdftoppm rsvg-convert; do
+            command -v "$tool" > /dev/null || { echo "::error::The runner needs $tool."; exit 1; }
+          done
+          echo "$HOME/.TinyTeX/bin/x86_64-linux" >> "$GITHUB_PATH"
+
       - uses: quarto-dev/quarto-actions/setup@8a96df13519ee81fd526f2dfca5962811136661b # v2.2.0
+        if: vars.CI_RUNNER == ''
         with:
           version: 1.10.18
           tinytex: true
@@ -68,6 +94,7 @@ jobs:
       # installs at Posit's binary mirror, so a cache miss doesn't compile
       # from source.
       - uses: r-lib/actions/setup-r@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05 # v2.14.0
+        if: vars.CI_RUNNER == ''
         with:
           use-public-rspm: true
 
@@ -76,6 +103,8 @@ jobs:
       # renders stay reproducible.
       - if: hashFiles('renv.lock') != ''
         uses: r-lib/actions/setup-renv@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05 # v2.14.0
+        env:
+          USE_BUNDLED_LIBUV: ${{ vars.CI_RUNNER != '' && '1' || '' }}
 
       - name: Test the Pages guard
         run: bash tools/test_pages_guard.sh
@@ -96,6 +125,7 @@ jobs:
         run: shopt -s nullglob; for f in exercises/*/_exr-*.qmd; do quarto render "$f" --to html; done
 
       - name: Install poppler-utils for PDF verification
+        if: vars.CI_RUNNER == ''
         run: sudo apt-get update && sudo apt-get install -y poppler-utils
 
       - name: Check every render
@@ -162,7 +192,7 @@ jobs:
     concurrency:
       group: ${{ github.event.repository.name }}-pages-${{ github.event.pull_request.number || 'main' }}
       cancel-in-progress: false
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 10
     permissions:
       contents: write
