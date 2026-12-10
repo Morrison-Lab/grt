@@ -60,6 +60,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 OUTPUT = ROOT / "_output"
 ASSESSMENT_FOLDERS = ("Handouts", "Homework", "Quizzes", "Exams", "Labs")
+# Graded documents draw on the exercises/ bank, so a repository with one of
+# these must have fragments and at least one .sol div. A lab or handout may
+# carry neither (its key can be a separate file), so Labs/ and Handouts/
+# alone get the render and misnamed-div checks only.
+GRADED_FOLDERS = ("Homework", "Quizzes", "Exams")
 SOURCES = [
     path
     for folder in ASSESSMENT_FOLDERS
@@ -239,7 +244,8 @@ def main() -> int:
         folders = ", ".join(f"{folder}/" for folder in ASSESSMENT_FOLDERS)
         print(f"::error::no assessment sources found under {folders}")
         return 1
-    failures = check_fragments(render_check)
+    graded = any(src.relative_to(ROOT).parts[0] in GRADED_FOLDERS for src in SOURCES)
+    failures = check_fragments(render_check) if graded or FRAGMENTS else []
     sources = {src: parse("\n".join(expand(src))) for src in SOURCES}
     checked_solutions = 0
     for src, source in sources.items():
@@ -308,7 +314,7 @@ def main() -> int:
                             )
         checked_solutions += expected
         print(f"{rel}: {expected} .sol div(s)")
-    if checked_solutions == 0:
+    if checked_solutions == 0 and graded:
         failures.append("no .sol divs found in any source, so nothing was checked")
     for failure in failures:
         print(f"::error::{failure}")
