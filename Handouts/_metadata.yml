@@ -1,0 +1,7 @@
+# Applies to every document under Handouts/.
+# Blank space after each exercise in the PDF, so students can work on a
+# printed copy. HTML is unchanged. `true` is the answer-space extension's
+# default of 2in. The filter runs only in the assign profile (see
+# _quarto-assign.yml), so the answer key has no gaps. An exercise that needs
+# more or less room takes an `answer-space="..."` attribute on its div.
+answer-space: true

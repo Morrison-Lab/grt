@@ -46,7 +46,7 @@ Handouts, homework and labs are things students read, and they still live here.
 | `Surveys/` | Course surveys, as source text for forms built elsewhere. Response exports are student records and stay out. |
 | `reports/` | Instructor-only reports, such as the simulated-student clarity tests under `reports/student-test/`. |
 | `tools/` | Scripts the Quarto project and CI use: student-copy check, student-test report check, modification-time setter, math-macro expander, comment dropper, Pages guard. |
-| `_extensions/` | Quarto extensions: `coatless-quarto/assign` (hides `.sol` answer divs in the student copy) and `d-morrison/code-language-labels`. |
+| `_extensions/` | Quarto extensions: `coatless-quarto/assign` (hides `.sol` answer divs in the student copy), `d-morrison/code-language-labels`, and the lab's `Morrison-Lab/callouty-theorem` (callouts and their shared palette), `Morrison-Lab/div-anchors` (hover anchors) and `Morrison-Lab/answer-space` (room to write in the student PDF). |
 | `latex-macros/` | The lab's shared math macros ([`Morrison-Lab/macros`](https://github.com/Morrison-Lab/macros)), as a git submodule; `_macros.qmd` loads them. |
 | `renv/` | The R environment bootstrap. `renv.lock` is created by the first `renv::snapshot()`. |
 | `.github/` | Workflow callers for the lab's reusable workflows in [`Morrison-Lab/gha`](https://github.com/Morrison-Lab/gha), plus Dependabot and zizmor configuration. |

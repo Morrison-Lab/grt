@@ -55,5 +55,3 @@ __pycache__/
 # Scoped to worktrees/, not all of .claude/, which may track agent definitions.
 .claude/worktrees/
 
-# Fetched by tools/install-extensions.py (no license published); see lds.
-_extensions/coatless-quarto/custom-callout/

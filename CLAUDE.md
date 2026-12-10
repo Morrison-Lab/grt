@@ -43,13 +43,20 @@ When a task needs one of these, stop and hand that step to the instructor.
 
 ## Conventions
 
-- **Theorem-type and exercise divs render as callouts in HTML**, as in `lds`, `rme` and `epi204`.
-  `callouty-theorem` (vendored under `_extensions/Morrison-Lab/`) wraps each `#exr-`, `#def-`, `#exm-`, `#thm-` ... div in a callout,
-  and `coatless-quarto/custom-callout` colors it; both are configured in `_quarto.yml`.
-  `custom-callout` publishes no license, so `tools/install-extensions.py` fetches it at a pinned commit
-  as the first `pre-render` step, and it is git-ignored.
+- **Theorem-type and exercise divs render as colored callouts in HTML**, as in `lds`, `rme`, `mlg` and `mcsg`.
+  `callouty-theorem`, vendored under `_extensions/Morrison-Lab/` from [`Morrison-Lab/quarto-callouty-theorem`](https://github.com/Morrison-Lab/quarto-callouty-theorem), wraps each `#exr-`, `#def-`, `#exm-`, `#thm-` ... div in a callout.
+  The type map and colors are the lab's shared `lab-callouts.yml`, shipped with the extension and loaded by `metadata-files` in `_quarto.yml`;
+  this repository keeps no copy of them.
+  To change the palette, change it in the extension's repository, then update the vendored copy with `quarto add Morrison-Lab/quarto-callouty-theorem`.
   The PDF keeps Quarto's own headings.
   The `.sol` answer divs stay the assign filter's job.
+- **Hover anchors** on theorem-type and exercise divs come from [`Morrison-Lab/div-anchors`](https://github.com/Morrison-Lab/div-anchors), vendored under `_extensions/Morrison-Lab/`.
+- **Room to write.**
+  The shared [`Morrison-Lab/answer-space`](https://github.com/Morrison-Lab/answer-space) filter runs only in the assign profile (`_quarto-assign.yml`), so the answer key has no gaps.
+  `Exams/_metadata.yml` starts each exam question on a page of its own, and `Handouts/_metadata.yml` leaves 2in after each exercise.
+  `check-student-copy.yml` runs gha's `check-answer-space` on the rendered exam PDFs.
+- **Self-contained answer keys.**
+  `_quarto-solution.yml` embeds every resource, MathJax included, so each answer-key HTML page is one file that opens offline.
 
 - **Answer beside the question.**
   Each question is written once in `exercises/`, with its answer in a `.sol` div.

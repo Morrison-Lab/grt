@@ -1,0 +1,12 @@
+# Applies to every document under Exams/.
+# Each question starts on a page of its own in the student PDF, so its room to
+# write is the rest of that page, as in Morrison-Lab/mlg (mlg#478) and the lab
+# rule (ai-config shared/writing/exam-answer-space.md). The shared
+# Morrison-Lab/answer-space filter adds the page breaks. It runs only in the
+# assign profile (see _quarto-assign.yml), so the answer key has no gaps.
+# A fixed length is not the default: LaTeX drops a \vspace at a page break.
+# A short-answer question can take less room with an `answer-space` attribute
+# on its fragment's div: at least 2in, and at least 1.5 times its answer in the
+# key. check-student-copy.yml runs gha's check-answer-space on the rendered
+# PDFs.
+answer-space: page
