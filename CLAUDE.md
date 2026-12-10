@@ -56,7 +56,8 @@ When a task needs one of these, stop and hand that step to the instructor.
   `Exams/_metadata.yml` starts each exam question on a page of its own, and `Handouts/_metadata.yml` leaves 2in after each exercise.
   `check-student-copy.yml` runs gha's `check-answer-space` on the rendered exam PDFs.
   That workflow is not synced to children, so each child keeps the step by hand, and `check-template-wiring.yml` fails CI when it is missing.
-  A child without the step sees its first sync PR fail that check; copy grt's step into the child's `check-student-copy.yml` on the sync branch.
+  A child without the step sees its first sync PR fail that check.
+  To fix it, copy grt's step into the child's `check-student-copy.yml` on the sync branch.
 - **Self-contained answer keys.**
   `_quarto-solution.yml` embeds every resource, MathJax included, so each answer-key HTML page is one file that opens offline.
 
