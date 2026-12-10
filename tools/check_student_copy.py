@@ -61,7 +61,7 @@ ROOT = Path(__file__).resolve().parent.parent
 OUTPUT = ROOT / "_output"
 SOURCES = [
     path
-    for folder in ("Homework", "Quizzes", "Exams")
+    for folder in ("Handouts", "Homework", "Quizzes", "Exams", "Labs")
     for path in sorted((ROOT / folder).glob("*/[!_]*.qmd"))
 ]
 

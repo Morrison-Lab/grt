@@ -28,7 +28,8 @@ jobs:
       - name: Require the room-to-write check in check-student-copy.yml
         run: |
           file=.github/workflows/check-student-copy.yml
-          if ! grep -q 'uses: Morrison-Lab/gha/check-answer-space@' "$file"; then
+          # Anchored, so a commented-out step does not count.
+          if ! grep -Eq '^[[:space:]]*(- )?uses: Morrison-Lab/gha/check-answer-space@' "$file"; then
             echo "::error file=${file}::${file} does not run Morrison-Lab/gha/check-answer-space; copy grt's step (grt#20)."
             exit 1
           fi
