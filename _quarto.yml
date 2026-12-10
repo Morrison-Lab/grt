@@ -5,8 +5,11 @@
 #
 # The coatless-quarto/assign filter shows `.sol` divs only under the
 # `solution` profile. The default profile is `assign`, so a bare
-# `quarto render` produces the student copy, and the two profiles write to
-# different output directories. See CLAUDE.md, "Conventions".
+# `quarto render` produces the student copy of every document in the render
+# list, and the two profiles write to different output directories. A
+# document gets the profile filters only once it is in the render list, so
+# add it there before rendering it on its own (grt#22). See CLAUDE.md,
+# "Conventions".
 #
 # The render list is explicit so this project never touches the notes/
 # submodule or Surveys/. Add each new assignment or exam to the navbar below
@@ -14,11 +17,7 @@
 project:
   type: website
   # Page dates come from git, not the checkout time; see the script.
-  pre-render:
-    # install-extensions.py runs first: it fetches the custom-callout
-    # extension that the filters below need.
-    - tools/install-extensions.py
-    - tools/set-mtimes-from-git.py
+  pre-render: tools/set-mtimes-from-git.py
   render:
     - index.qmd
     # Add one glob per offering, for example:
@@ -43,61 +42,59 @@ website:
       #     - text: "Homework 1"
       #       href: Homework/2026-fall-instructor/hw1.qmd
 
-# Theorem-type and exercise divs render as colored callouts, as in lds and
-# Morrison-Lab/rme: `callouty-theorem` wraps each `#def-`, `#exr-`,
-# `#exm-` ... div in a callout, and `custom-callout` gives each type its color.
-# These blocks follow lds's `_quarto-website.yml`. The `.sol` answer divs are
-# the assign filter's business and are untouched. HTML only: the PDF keeps
-# Quarto's own theorem headings.
-callouty-theorem:
-  thm:
-    callout:
-      type: lem
-  lem:
-    callout:
-      type: lem
-  cor:
-    callout:
-      type: cor
-  prp:
-    callout:
-      type: prp
-  cnj:
-    callout:
-      type: cnj
-  def:
-    callout:
-      type: def
-  exm:
-    callout:
-      type: exm
-      icon: false
-  exr:
-    callout:
-      type: exr
+profile:
+  default: assign
 
-custom-callout:
-  lem:
-    color: "#1565C0"  # royal blue (also used for thm)
-  cor:
-    color: "#00838F"  # dark cyan
-  prp:
-    color: "#827717"  # dark olive
-  cnj:
-    color: "#558B2F"  # grass green
-  def:
-    color: "#1B5E20"  # forest green
-  exm:
-    color: "#6A1B9A"  # deep purple
-  exr:
-    color: "#FFA500"  # orange
+filters:
+  - assign
+  - d-morrison/code-language-labels
+  # Hover permalink anchors on theorem-type and exercise divs and after each
+  # figure's caption, as in mlg and lds. Vendored from Morrison-Lab/div-anchors
+  # (update with `quarto add`, not by hand); HTML only.
+  - Morrison-Lab/div-anchors
+
+# Theorem-type and exercise divs render as colored callouts in HTML, as in
+# Morrison-Lab/mlg and the notes sites: the lab's type map and colors come
+# from the shared file below, shipped with the callouty-theorem extension, so
+# this project keeps no copy of them. The PDF keeps Quarto's own theorem
+# headings, and the `.sol` answer divs stay the assign filter's job.
+metadata-files:
+  - _extensions/Morrison-Lab/callouty-theorem/lab-callouts.yml
+
+# No room to write unless a directory asks for it (see _quarto-assign.yml).
+answer-space: false
+
+# Top level rather than under format.html, so the web page and the PDF
+# both show it. Same wording as Morrison-Lab/mlg, lds and rme.
+date: last-modified
+date-format: "[Last modified:] YYYY-MM-DD"
 
 format:
   html:
     filters:
       - Morrison-Lab/callouty-theorem
-      # By path, not extension name: Quarto looks extensions up before a
-      # `pre-render` script runs, so the copy that tools/install-extensions.py
-      # fetches would not be found by name.
-      - _extensions/coatless-quarto/custom-callout/customcallout.lua
-      - _extensions/coatless-quarto/custom-callout/fa.lua
+    theme:
+      light: cosmo
+      dark: darkly
+    # With no saved choice, follow the browser's light or dark setting, as
+    # mlg does.
+    respect-user-color-scheme: true
+    toc: true
+    number-sections: false
+  pdf:
+    # Number theorem-type and exercise environments 1, 2, 3 rather than by
+    # section. \expandafter passes the counter's name, not the loop variable:
+    # \counterwithout{\thm} can store `\thm` itself in \thedefinition, which
+    # is \@nil once the loop ends; TeX Live 2023 (Debian) then stops the PDF
+    # at the first numbered environment, though CI's newer TinyTeX does not.
+    toc: false
+    number-sections: false
+    include-in-header:
+      text: |
+        \makeatletter
+        \AtBeginDocument{%
+          \@for\thm:=theorem,lemma,corollary,proposition,conjecture,definition,example,exercise\do{%
+            \@ifundefined{c@\thm}{}{\expandafter\counterwithout\expandafter{\thm}{section}}%
+          }%
+        }
+        \makeatother

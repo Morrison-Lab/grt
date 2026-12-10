@@ -5,3 +5,10 @@ project:
 # Instructor notes in HTML comments stay out of the student copy's page source.
 filters:
   - tools/drop-html-comments.lua
+  # Room to write after each exercise in the PDF, as in Morrison-Lab/mlg. Only
+  # this profile runs it, so the answer key never gets the gaps: a directory's
+  # `answer-space` value outranks a profile's, so turning it off in
+  # _quarto-solution.yml could not. The amount comes from `answer-space` in
+  # _quarto.yml (none), the Handouts _metadata.yml (2in) and Exams/_metadata.yml
+  # (a page per question).
+  - Morrison-Lab/answer-space

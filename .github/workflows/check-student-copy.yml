@@ -131,6 +131,28 @@ jobs:
       - name: Check every render
         run: python3 tools/check_student_copy.py --fragments
 
+      # Exams/_metadata.yml gives each exam question a page of its own
+      # (Morrison-Lab/answer-space); gha's check-answer-space, which mlg and
+      # mcsg also call, measures the room in the student PDF against the key's
+      # answer. Before the first exam there is no exam PDF, and the check
+      # raises an error when its glob matches nothing, so it runs only when
+      # one exists.
+      - name: Find the rendered exam PDFs
+        id: exam-pdfs
+        run: |
+          shopt -s globstar nullglob
+          pdfs=(_output/assign/Exams/**/*.pdf)
+          echo "count=${#pdfs[@]}" >> "$GITHUB_OUTPUT"
+
+      - name: Check the room to write after each exam question
+        if: steps.exam-pdfs.outputs.count != '0'
+        uses: Morrison-Lab/gha/check-answer-space@v3
+        with:
+          python-version: ''
+          student-dir: _output/assign
+          key-dir: _output/solution
+          labels: Exercise
+
       # The .qmd files students are given: includes inlined, answers and
       # instructor comments removed. The action checks each one against its
       # source with Quarto's Pandoc and renders each alone in an empty

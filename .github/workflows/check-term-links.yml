@@ -1,0 +1,37 @@
+# Thin caller of Morrison-Lab/gha's reusable term-link check, the same check
+# mlg and mcsg call.
+# It flags a defined term whose first use in a div, or in a paragraph outside
+# a div, is not linked to its definition (terms are defined and linked at
+# first use; every hyperlinkable phrase gets a link).
+#
+# A grading repository defines no terms itself: they are defined in the
+# course's notes sites. After creating a repository from this template, set
+# `terms-from` below to those sites (mcsg uses
+# 'Morrison-Lab/mcs Morrison-Lab/dsc Morrison-Lab/ifp'). Left empty, gha
+# picks the sites before the calling repository in the course sequence, which
+# is none for this template.
+#
+# Blocking and diff-scoped: it fails a PR only for lines the PR adds.
+# No `push` trigger: with no PR base to diff against, the reusable workflow
+# skips, so a push run would report success having checked nothing.
+name: Check term links
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  check:
+    permissions:
+      contents: read
+    uses: Morrison-Lab/gha/.github/workflows/check-term-links.yml@v3
+    with:
+      # Private repository: run on the lab's self-hosted runners.
+      runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
+      # `**`, not `*`: gha's matcher stops a single `*` at a `/`.
+      # `reports/` quotes student-test transcripts rather than exposition.
+      paths-ignore: '_extensions/**,reports/**,latex-macros/**'
+      # A manual run has no PR to diff against, and would otherwise skip
+      # having examined nothing; make it report the whole tree instead.
+      whole-tree: ${{ github.event_name == 'workflow_dispatch' }}
+      terms-from: ''

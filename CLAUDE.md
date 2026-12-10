@@ -43,13 +43,23 @@ When a task needs one of these, stop and hand that step to the instructor.
 
 ## Conventions
 
-- **Theorem-type and exercise divs render as callouts in HTML**, as in `lds`, `rme` and `epi204`.
-  `callouty-theorem` (vendored under `_extensions/Morrison-Lab/`) wraps each `#exr-`, `#def-`, `#exm-`, `#thm-` ... div in a callout,
-  and `coatless-quarto/custom-callout` colors it; both are configured in `_quarto.yml`.
-  `custom-callout` publishes no license, so `tools/install-extensions.py` fetches it at a pinned commit
-  as the first `pre-render` step, and it is git-ignored.
+- **Theorem-type and exercise divs render as colored callouts in HTML**, as in `lds`, `rme`, `mlg` and `mcsg`.
+  `callouty-theorem`, vendored under `_extensions/Morrison-Lab/` from [`Morrison-Lab/quarto-callouty-theorem`](https://github.com/Morrison-Lab/quarto-callouty-theorem), wraps each `#exr-`, `#def-`, `#exm-`, `#thm-` ... div in a callout.
+  The type map and colors are the lab's shared `lab-callouts.yml`, shipped with the extension and loaded by `metadata-files` in `_quarto.yml`;
+  this repository keeps no copy of them.
+  To change the palette, change it in the extension's repository, then update the vendored copy with `quarto add Morrison-Lab/quarto-callouty-theorem`.
   The PDF keeps Quarto's own headings.
   The `.sol` answer divs stay the assign filter's job.
+- **Hover anchors** on theorem-type and exercise divs come from [`Morrison-Lab/div-anchors`](https://github.com/Morrison-Lab/div-anchors), vendored under `_extensions/Morrison-Lab/`.
+- **Room to write.**
+  The shared [`Morrison-Lab/answer-space`](https://github.com/Morrison-Lab/answer-space) filter runs only in the assign profile (`_quarto-assign.yml`), so the answer key has no gaps.
+  `Exams/_metadata.yml` starts each exam question on a page of its own, and `Handouts/_metadata.yml` leaves 2in after each exercise.
+  `check-student-copy.yml` runs gha's `check-answer-space` on the rendered exam PDFs.
+  That workflow is not synced to children, so each child keeps the step by hand, and `check-template-wiring.yml` fails CI when it is missing.
+  A child without the step sees its first sync PR fail that check.
+  To fix it, copy grt's step into the child's `check-student-copy.yml` on the sync branch.
+- **Self-contained answer keys.**
+  `_quarto-solution.yml` embeds every resource, MathJax included, so each answer-key HTML page is one file that opens offline.
 
 - **Answer beside the question.**
   Each question is written once in `exercises/`, with its answer in a `.sol` div.
@@ -58,6 +68,9 @@ When a task needs one of these, stop and hand that step to the instructor.
 - **Student test.**
   A PR that adds or changes a homework, exam, quiz or lab, or an `exercises/` question they include, re-runs the student test on the changed items and links the report in the PR description.
   The method is in `reports/student-test/README.md`; `check-student-test-report.yml` warns when the report is missing.
+- **Shared files come from the template.**
+  The files listed in `.github/workflows/sync-from-template.yml` are kept identical to `Morrison-Lab/grt` by a weekly sync PR.
+  Change them in grt, never here.
 - **Past offerings** go to ARCHIVE_REPO.
 - **Do not commit inside the `notes/` submodule from here**: a commit made there goes to the notes repository, which students can read.
 - Follow the cross-project rules in `AGENTS.md`.

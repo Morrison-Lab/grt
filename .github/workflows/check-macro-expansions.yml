@@ -1,0 +1,31 @@
+# Thin caller of Morrison-Lab/gha's reusable macro-expansion check, the same
+# check mlg and mcsg call.
+# It flags math that spells out by hand what a shared macro already says,
+# such as `g^{-1}` where `\invn` names the inverse.
+#
+# Diff-scoped: it reports only lines a PR adds, so older expressions are not
+# swept. Warn-only (gha's default); the
+# annotation still has to be answered before a PR counts as clean.
+# No `push` trigger: with no PR base to diff against, the reusable workflow
+# skips, so a push run would report success having checked nothing.
+name: Check macro expansions
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  check:
+    permissions:
+      contents: read
+    uses: Morrison-Lab/gha/.github/workflows/check-macro-expansions.yml@v3
+    with:
+      # Private repository: run on the lab's self-hosted runners.
+      runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
+      # The check reads the macro definitions from this submodule.
+      submodule-paths: 'latex-macros'
+      # `reports/` quotes student-test transcripts rather than exposition.
+      paths-ignore: '_extensions/**,reports/**,latex-macros/**'
+      # A manual run has no PR to diff against, and would otherwise skip
+      # having examined nothing; make it report the whole tree instead.
+      whole-tree: ${{ github.event_name == 'workflow_dispatch' }}

@@ -1,0 +1,31 @@
+# Thin caller of Morrison-Lab/gha's reusable multi-part exercise check, the
+# same check mlg and mcsg call.
+# Every exercise holds one ask (Ezra, 2026-10-22; psw `chapters/teaching.qmd`),
+# so an exercise div (`#exr-`) with two or more lettered, roman or numbered
+# parts is flagged.
+#
+# Blocking and diff-scoped: it fails a PR only for an exercise the PR adds a
+# line to, so older multi-part exercises do not fail unrelated PRs.
+# `<!-- multipart-ok: reason -->` inside an exercise exempts it.
+# No `push` trigger: with no PR base to diff against, the reusable workflow
+# skips, so a push run would report success having checked nothing.
+name: Check multi-part exercises
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  check:
+    permissions:
+      contents: read
+    uses: Morrison-Lab/gha/.github/workflows/check-multipart-exercises.yml@v3
+    with:
+      # The questions the assessments include live under `exercises/`; the
+      # labs write their exercises in place.
+      globs: 'exercises/*.qmd Labs/*.qmd'
+      # `reports/` quotes student-test transcripts.
+      paths-ignore: '_extensions/**,reports/**,latex-macros/**'
+      # A manual run has no PR to diff against, and would otherwise skip
+      # having examined nothing; make it report the whole tree instead.
+      whole-tree: ${{ github.event_name == 'workflow_dispatch' }}

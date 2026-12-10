@@ -1,4 +1,19 @@
 # Answer key: `.sol` divs render as collapsible "Solution" callouts.
 # Render with `quarto render --profile solution`.
+# The key gets no room to write: the answer-space filter runs only in the
+# assign profile (see _quarto-assign.yml).
 project:
   output-dir: _output/solution
+
+# Each answer-key HTML page is one self-contained file, as in mlg's keys, so
+# it opens offline as a single file.
+# `self-contained-math` embeds MathJax too, which `embed-resources` alone
+# leaves on a CDN. MathJax's SVG output draws glyphs as paths, where its
+# default CHTML output would still fetch web fonts from the CDN.
+format:
+  html:
+    embed-resources: true
+    self-contained-math: true
+    html-math-method:
+      method: mathjax
+      url: https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg-full.js
