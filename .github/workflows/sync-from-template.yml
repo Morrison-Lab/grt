@@ -6,6 +6,10 @@
 # Do not hand-edit the listed files in a child repository; edit them in grt.
 # Files a child adapts (README, CLAUDE.md, _quarto.yml, canvas.yml and the
 # like) are not listed, so the child keeps its own copy.
+# check-student-copy.yml is not listed, because each child renders on its own
+# runners; a child copies grt's check-answer-space step into it by hand, or the
+# exam page breaks that Exams/_metadata.yml and _quarto-assign.yml set go
+# unchecked.
 # Quarto extensions are not listed either: update each with
 # `quarto add Morrison-Lab/<extension>` from its own repository.
 # grt is private, so the fetch reads it with the org's WORKFLOW_TOKEN.
@@ -38,9 +42,14 @@ jobs:
         .github/workflows/claude-bot.yml=.github/workflows/claude-bot.yml
         .github/workflows/lint-workflows.yml=.github/workflows/lint-workflows.yml
         .github/zizmor.yml=.github/zizmor.yml
+        .github/rulesets/README.md=.github/rulesets/README.md
+        .github/rulesets/main.json=.github/rulesets/main.json
+        .github/scripts/apply-rulesets.sh=.github/scripts/apply-rulesets.sh
         .gitattributes=.gitattributes
         .lintr.R=.lintr.R
         Exams/_metadata.yml=Exams/_metadata.yml
+        Handouts/_metadata.yml=Handouts/_metadata.yml
+        _quarto-assign.yml=_quarto-assign.yml
         _macros.qmd=_macros.qmd
         _quarto-solution.yml=_quarto-solution.yml
         tools/check_student_test_report.py=tools/check_student_test_report.py
