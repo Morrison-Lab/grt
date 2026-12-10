@@ -14,7 +14,7 @@ import argparse
 import subprocess
 import sys
 
-ASSESSMENT_DIRS = ("Homework/", "Exams/", "Quizzes/", "Labs/", "exercises/")
+ASSESSMENT_DIRS = ("Handouts/", "Homework/", "Exams/", "Quizzes/", "Labs/", "exercises/")
 REPORT_DIR = "reports/student-test/"
 # Directory READMEs describe a folder; they are not assessments.
 README = "README.md"

@@ -33,6 +33,13 @@ Handouts, homework and labs are things students read, and they still live here.
 5. Add the repository secrets the workflows use: `CLAUDE_CODE_OAUTH_TOKEN` (and optionally `ANTHROPIC_API_KEY`).
 6. Run `renv::snapshot()` once R chunks exist, so `renv.lock` is created.
 
+## Staying in step with the template
+
+A repository made from this template keeps the files every course shares in step with it.
+`.github/workflows/sync-from-template.yml` runs weekly and opens a PR in the child when one of its listed files has changed here ([grt#20](https://github.com/Morrison-Lab/grt/issues/20)).
+Edit those files here, never in a child.
+Files a course adapts, such as this README, `CLAUDE.md` and `_quarto.yml`, are not listed, so a change to one of them reaches a child only by hand.
+
 ## Layout
 
 | Path | Contents |

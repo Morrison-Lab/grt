@@ -65,6 +65,9 @@ When a task needs one of these, stop and hand that step to the instructor.
 - **Student test.**
   A PR that adds or changes a homework, exam, quiz or lab, or an `exercises/` question they include, re-runs the student test on the changed items and links the report in the PR description.
   The method is in `reports/student-test/README.md`; `check-student-test-report.yml` warns when the report is missing.
+- **Shared files come from the template.**
+  The files listed in `.github/workflows/sync-from-template.yml` are kept identical to `Morrison-Lab/grt` by a weekly sync PR.
+  Change them in grt, never here.
 - **Past offerings** go to ARCHIVE_REPO.
 - **Do not commit inside the `notes/` submodule from here**: a commit made there goes to the notes repository, which students can read.
 - Follow the cross-project rules in `AGENTS.md`.

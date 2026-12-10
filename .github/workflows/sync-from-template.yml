@@ -1,0 +1,58 @@
+# Keep the shared files of a repository made from Morrison-Lab/grt
+# byte-identical to the template (grt#20).
+# The weekly run (or a manual dispatch) vendors each listed file at its pinned
+# grt commit, records the commits and sha256 hashes in the manifest,
+# and opens a PR only when something changed.
+# Do not hand-edit the listed files in a child repository; edit them in grt.
+# Files a child adapts (README, CLAUDE.md, _quarto.yml, canvas.yml and the
+# like) are not listed, so the child keeps its own copy.
+# Quarto extensions are not listed either: update each with
+# `quarto add Morrison-Lab/<extension>` from its own repository.
+# grt is private, so the fetch reads it with the org's WORKFLOW_TOKEN.
+name: Sync from template
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 8 * * 1' # Weekly on Monday at 08:00 UTC
+
+jobs:
+  sync:
+    # The template carries this caller so that each new child gets it;
+    # in grt itself there is nothing to sync.
+    if: github.repository != 'Morrison-Lab/grt'
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: Morrison-Lab/gha/.github/workflows/sync-shared-fragments.yml@v3
+    with:
+      source-repo: Morrison-Lab/grt
+      dest-files: |
+        .github/workflows/sync-from-template.yml=.github/workflows/sync-from-template.yml
+        .github/workflows/check-ai-tells.yml=.github/workflows/check-ai-tells.yml
+        .github/workflows/check-caller-permissions.yml=.github/workflows/check-caller-permissions.yml
+        .github/workflows/check-junk-files.yml=.github/workflows/check-junk-files.yml
+        .github/workflows/check-macro-expansions.yml=.github/workflows/check-macro-expansions.yml
+        .github/workflows/check-multipart-exercises.yml=.github/workflows/check-multipart-exercises.yml
+        .github/workflows/check-student-test-report.yml=.github/workflows/check-student-test-report.yml
+        .github/workflows/claude-bot.yml=.github/workflows/claude-bot.yml
+        .github/workflows/lint-workflows.yml=.github/workflows/lint-workflows.yml
+        .github/zizmor.yml=.github/zizmor.yml
+        .gitattributes=.gitattributes
+        .lintr.R=.lintr.R
+        Exams/_metadata.yml=Exams/_metadata.yml
+        _macros.qmd=_macros.qmd
+        _quarto-solution.yml=_quarto-solution.yml
+        tools/check_student_test_report.py=tools/check_student_test_report.py
+        tools/test_check_student_test_report.py=tools/test_check_student_test_report.py
+        tools/drop-html-comments.lua=tools/drop-html-comments.lua
+        tools/expand-math-macros.lua=tools/expand-math-macros.lua
+        tools/pages_guard.sh=tools/pages_guard.sh
+        tools/test_pages_guard.sh=tools/test_pages_guard.sh
+        tools/set-mtimes-from-git.py=tools/set-mtimes-from-git.py
+        tools/test_set_mtimes_from_git.py=tools/test_set_mtimes_from_git.py
+      manifest-path: .github/template-sync.json
+      pr-branch: automated/sync-from-template
+    secrets:
+      SOURCE_TOKEN: ${{ secrets.WORKFLOW_TOKEN }}
+      WORKFLOW_TOKEN: ${{ secrets.WORKFLOW_TOKEN }}
