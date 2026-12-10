@@ -81,8 +81,9 @@ format:
   pdf:
     # Number theorem-type and exercise environments 1, 2, 3 rather than by
     # section. \expandafter passes the counter's name, not the loop variable:
-    # \counterwithout{\thm} stored `\thm` itself in \thedefinition, which is
-    # \@nil once the loop ends, and stopped the PDF at the first definition.
+    # \counterwithout{\thm} can store `\thm` itself in \thedefinition, which
+    # is \@nil once the loop ends; TeX Live 2023 (Debian) then stops the PDF
+    # at the first numbered environment, though CI's newer TinyTeX does not.
     toc: false
     number-sections: false
     include-in-header:
