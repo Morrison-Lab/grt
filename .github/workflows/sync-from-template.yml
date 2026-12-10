@@ -7,9 +7,8 @@
 # Files a child adapts (README, CLAUDE.md, _quarto.yml, canvas.yml and the
 # like) are not listed, so the child keeps its own copy.
 # check-student-copy.yml is not listed, because each child renders on its own
-# runners; a child copies grt's check-answer-space step into it by hand, or the
-# exam page breaks that Exams/_metadata.yml and _quarto-assign.yml set go
-# unchecked.
+# runners; a child copies grt's check-answer-space step into it by hand, and
+# check-template-wiring.yml (listed) fails CI when the step is missing.
 # Quarto extensions are not listed either: update each with
 # `quarto add Morrison-Lab/<extension>` from its own repository.
 # grt is private, so the fetch reads it with the org's WORKFLOW_TOKEN.
@@ -39,6 +38,7 @@ jobs:
         .github/workflows/check-macro-expansions.yml=.github/workflows/check-macro-expansions.yml
         .github/workflows/check-multipart-exercises.yml=.github/workflows/check-multipart-exercises.yml
         .github/workflows/check-student-test-report.yml=.github/workflows/check-student-test-report.yml
+        .github/workflows/check-template-wiring.yml=.github/workflows/check-template-wiring.yml
         .github/workflows/claude-bot.yml=.github/workflows/claude-bot.yml
         .github/workflows/lint-workflows.yml=.github/workflows/lint-workflows.yml
         .github/zizmor.yml=.github/zizmor.yml

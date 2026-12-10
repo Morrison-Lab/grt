@@ -5,8 +5,11 @@
 #
 # The coatless-quarto/assign filter shows `.sol` divs only under the
 # `solution` profile. The default profile is `assign`, so a bare
-# `quarto render` produces the student copy, and the two profiles write to
-# different output directories. See CLAUDE.md, "Conventions".
+# `quarto render` produces the student copy of every document in the render
+# list, and the two profiles write to different output directories. A
+# document gets the profile filters only once it is in the render list, so
+# add it there before rendering it on its own (grt#22). See CLAUDE.md,
+# "Conventions".
 #
 # The render list is explicit so this project never touches the notes/
 # submodule or Surveys/. Add each new assignment or exam to the navbar below

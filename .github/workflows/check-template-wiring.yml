@@ -1,0 +1,35 @@
+# Check that a child of Morrison-Lab/grt still carries the template steps it
+# keeps in files the template sync does not overwrite (grt#20).
+# check-student-copy.yml is per child, since each child renders on its own
+# runners, so the sync cannot carry its gha check-answer-space step; without
+# it the exam page breaks that Exams/_metadata.yml sets go unchecked.
+# This file is synced from grt itself; add a line here when grt adds another
+# step a child must keep by hand.
+name: Check template wiring
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Require the room-to-write check in check-student-copy.yml
+        run: |
+          file=.github/workflows/check-student-copy.yml
+          if ! grep -q 'uses: Morrison-Lab/gha/check-answer-space@' "$file"; then
+            echo "::error file=${file}::${file} does not run Morrison-Lab/gha/check-answer-space; copy grt's step (grt#20)."
+            exit 1
+          fi
+          echo "${file} runs check-answer-space."

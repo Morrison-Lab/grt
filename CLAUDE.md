@@ -55,6 +55,7 @@ When a task needs one of these, stop and hand that step to the instructor.
   The shared [`Morrison-Lab/answer-space`](https://github.com/Morrison-Lab/answer-space) filter runs only in the assign profile (`_quarto-assign.yml`), so the answer key has no gaps.
   `Exams/_metadata.yml` starts each exam question on a page of its own, and `Handouts/_metadata.yml` leaves 2in after each exercise.
   `check-student-copy.yml` runs gha's `check-answer-space` on the rendered exam PDFs.
+  That workflow is not synced to children, so each child keeps the step by hand, and `check-template-wiring.yml` fails CI when it is missing.
 - **Self-contained answer keys.**
   `_quarto-solution.yml` embeds every resource, MathJax included, so each answer-key HTML page is one file that opens offline.
 
