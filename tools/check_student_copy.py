@@ -59,9 +59,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 OUTPUT = ROOT / "_output"
+ASSESSMENT_FOLDERS = ("Handouts", "Homework", "Quizzes", "Exams", "Labs")
 SOURCES = [
     path
-    for folder in ("Handouts", "Homework", "Quizzes", "Exams", "Labs")
+    for folder in ASSESSMENT_FOLDERS
     for path in sorted((ROOT / folder).glob("*/[!_]*.qmd"))
 ]
 
@@ -225,7 +226,7 @@ def is_empty_repo() -> bool:
     """
     return not any(
         any(ROOT.glob(f"{folder}/**/*.qmd"))
-        for folder in ("Homework", "Quizzes", "Exams", "exercises")
+        for folder in (*ASSESSMENT_FOLDERS, "exercises")
     )
 
 
@@ -235,7 +236,8 @@ def main() -> int:
         print("No assessments or exercises yet, so there is nothing to check.")
         return 0
     if not SOURCES:
-        print("::error::no assessment sources found under Homework/, Quizzes/ or Exams/")
+        folders = ", ".join(f"{folder}/" for folder in ASSESSMENT_FOLDERS)
+        print(f"::error::no assessment sources found under {folders}")
         return 1
     failures = check_fragments(render_check)
     sources = {src: parse("\n".join(expand(src))) for src in SOURCES}
