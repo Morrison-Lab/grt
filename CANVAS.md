@@ -2,7 +2,8 @@
 
 This course's Canvas site. How to reach the Canvas API in general --- with a personal token, an admin
 developer key, or the logged-in browser session, and how to install and guard `canvas-cli` --- is in
-[`Morrison-Lab/canvas`](https://github.com/Morrison-Lab/canvas). This file holds only what is specific to
+[`canvas/README.md` in `Morrison-Lab/teaching-tools`](https://github.com/Morrison-Lab/teaching-tools/blob/main/canvas/README.md).
+This file holds only what is specific to
 this institution and course.
 
 ## Institution
