@@ -47,7 +47,7 @@ jobs:
       github.event.action != 'closed' &&
       (github.event_name != 'pull_request' ||
        github.event.pull_request.head.repo.full_name == github.repository)
-    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
+    runs-on: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && vars.CI_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -180,9 +180,10 @@ jobs:
       # Keep the two renders as separate artifacts, so the student copy can be
       # downloaded and read without the answer key coming with it. They are
       # uploaded only after the check passes, so a student-copy artifact never
-      # holds a render the check rejected. This repository is private, and so are its
-      # artifacts: only people with read access to the repository can download
-      # them.
+      # holds a render the check rejected. A course's grading repository is
+      # private, and so are its artifacts: only people with read access to the
+      # repository can download them. The template, Morrison-Lab/grt, is public,
+      # but holds no course content, so its renders reveal no answer.
       - name: Upload the student copy
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -214,7 +215,7 @@ jobs:
     concurrency:
       group: ${{ github.event.repository.name }}-pages-${{ github.event.pull_request.number || 'main' }}
       cancel-in-progress: false
-    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
+    runs-on: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && vars.CI_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 10
     permissions:
       contents: write
