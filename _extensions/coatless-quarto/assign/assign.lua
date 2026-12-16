@@ -1,3 +1,10 @@
+-- Modified copy of assign.lua from coatless-quarto/assign
+-- (https://github.com/coatless-quarto/assign), by James Joseph Balamuta,
+-- licensed under the GNU AGPL 3.0 (see LICENSE in this directory).
+-- Changed by Morrison-Lab: answer divs render as collapsed "Solution"
+-- callouts in HTML, revealjs and PDF (other formats keep the italic
+-- "Solution." prefix), and a div the filter reaches twice is labeled once.
+
 local function in_callout_output()
   if quarto and quarto.doc and quarto.doc.is_format then
     return quarto.doc.is_format("html")
