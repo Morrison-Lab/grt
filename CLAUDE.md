@@ -8,7 +8,10 @@ Instructor-facing materials for COURSE_NAME (COURSE_CODE): handouts, homework, l
 The notes the course teaches from live in NOTES_REPO.
 
 This is the grading part of a three-repository split (see `README.md`).
-**Every repository of the split is private except possibly the notes repository; this one stays private.**
+**Every repository of the split is private except possibly the notes repository.
+A course's grading repository stays private.**
+The template itself, `Morrison-Lab/grt`, is public, because it holds no course content;
+never commit course content to it.
 The dividing line between this repository and the notes repository is the answer, not the audience: anything that reveals an answer to something being graded belongs here, and must never be committed to the notes repository.
 
 This repository holds the *current* offering's assessments and keys.
