@@ -2,7 +2,7 @@
 
 Instructor-facing materials for **COURSE_NAME** (COURSE_CODE).
 
-**This repository is private and stays private.**
+**A grading repository made from this template is private and stays private.**
 It holds assessment material and solutions.
 
 This is the grading-repository template, `Morrison-Lab/grt`.

@@ -14,8 +14,7 @@
 # answer-space: the synced _quarto-assign.yml names its filter, so a child
 # without the extension would fail every default render. grt's vendored copy
 # comes from Morrison-Lab/answer-space, so it is that repository's release.
-# The fetch reads grt with the org's WORKFLOW_TOKEN, which grt needed while it
-# was private (it went public on 2026-12-15).
+# The fetch reads grt with the org's WORKFLOW_TOKEN.
 name: Sync from template
 
 on:
