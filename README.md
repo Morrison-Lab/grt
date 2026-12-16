@@ -2,11 +2,13 @@
 
 Instructor-facing materials for **COURSE_NAME** (COURSE_CODE).
 
-**This repository is private and stays private.**
+**A grading repository made from this template is private and stays private.**
 It holds assessment material and solutions.
 
 This is the grading-repository template, `Morrison-Lab/grt`.
 It is the layout of a working course grading repository with the course content taken out.
+The template itself is public, because it holds no course content.
+Every grading repository made from it holds answers, so it must be private.
 Create a course's grading repository from it with
 `gh repo create Morrison-Lab/<name> --template Morrison-Lab/grt --private`,
 then do the first steps below.
