@@ -107,6 +107,8 @@ jobs:
       startsWith(github.event.comment.body, '/review') &&
       (contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association) ||
       contains(fromJSON('["claude[bot]"]'), github.event.comment.user.login))
+    # Reads the PR through the API and checks out no PR code, so the lab's
+    # runner is safe here even for a fork's PR.
     runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 10
     permissions:
@@ -252,7 +254,11 @@ jobs:
       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
       SUBMODULES_TOKEN: ${{ secrets.SUBMODULES_TOKEN }}
     with:
-      runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
+      # The lab's self-hosted runner only for a PR whose head is a branch of
+      # this repository. A `workflow_dispatch` payload names no head
+      # repository, so a dispatched review, which may be of a fork's PR, runs
+      # on a GitHub-hosted runner.
+      runs-on: ${{ (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) && vars.CI_RUNNER || 'ubuntu-latest' }}
       pr-number: ${{ github.event.pull_request.number || inputs.pr_number }}
       # Only `latex-macros` (Morrison-Lab/macros) is checked out. It is public,
       # so the callee clones it anonymously, and the reviewer can confirm that
@@ -267,7 +273,9 @@ jobs:
         ## What this repository is
 
         The instructor-facing half of a course's repository split: assessment
-        material, answer keys and solutions. It is private and stays private.
+        material, answer keys and solutions. A course's grading repository is
+        private and stays private. The template it is made from,
+        Morrison-Lab/grt, is public and must hold no course content.
         Its student-facing sibling (the notes repository) may be public.
 
         ## Check this before anything else

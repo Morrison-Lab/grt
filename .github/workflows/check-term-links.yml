@@ -26,8 +26,9 @@ jobs:
       contents: read
     uses: Morrison-Lab/gha/.github/workflows/check-term-links.yml@v3
     with:
-      # Private repository: run on the lab's self-hosted runners.
-      runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
+      # Run on the lab's self-hosted runners, except a PR from a fork: grt is
+      # public, and a fork's code must never run on a lab runner.
+      runs-on: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && vars.CI_RUNNER || 'ubuntu-latest' }}
       # `**`, not `*`: gha's matcher stops a single `*` at a `/`.
       # `reports/` quotes student-test transcripts rather than exposition.
       paths-ignore: '_extensions/**,reports/**,latex-macros/**'

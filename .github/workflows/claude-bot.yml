@@ -56,12 +56,12 @@ jobs:
     # only after invoking a workflow that was granted elevated permissions and
     # passed secrets".
     #
-    # That is a cost note while this repository is private, which it is meant
-    # to stay. If it were ever made public, any GitHub user could comment on an
-    # issue or PR and invoke a workflow holding every scope granted below --
-    # write on `contents`, `pull-requests`, `issues`, `actions` and
-    # `id-token` -- plus inherited secrets. The gate below is what stops
-    # that. (Opening or assigning an issue
+    # In a course's grading repository, which is private, that is a cost note.
+    # In a public repository -- the template, Morrison-Lab/grt, is one -- any
+    # GitHub user could comment on an issue or PR and invoke a workflow
+    # holding every scope granted below -- write on `contents`,
+    # `pull-requests`, `issues`, `actions` and `id-token` -- plus inherited
+    # secrets. The gate below is what stops that. (Opening or assigning an issue
     # is not the same exposure: the `issues` clause keys on the issue author's
     # association, and an outside user cannot assign at all.)
     #
@@ -97,7 +97,12 @@ jobs:
       SUBMODULES_TOKEN: ${{ secrets.SUBMODULES_TOKEN }}
       WORKFLOW_TOKEN: ${{ secrets.WORKFLOW_TOKEN }}
     with:
-      runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
+      # The lab's self-hosted runner only for an issue, or for a PR whose head
+      # is a branch of this repository. A PR from a fork runs on a GitHub-hosted
+      # runner even when a maintainer summons the agent there, because the agent
+      # checks out the fork's code. An `issue_comment` payload on a PR names no
+      # head repository, so a PR comment always goes to a hosted runner.
+      runs-on: ${{ (github.event_name == 'issues' || (github.event_name == 'issue_comment' && !github.event.issue.pull_request) || github.event.pull_request.head.repo.full_name == github.repository) && vars.CI_RUNNER || 'ubuntu-latest' }}
       setup-r: false
       install-quarto: false
       eager-pr: true
