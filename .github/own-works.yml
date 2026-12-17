@@ -3,6 +3,9 @@
 # the maintainer and the lab's members. A line that formally credits one of
 # these is flagged. Credits to people outside the group never match. Links
 # for further reading are never flagged.
+# This list mirrors https://github.com/Morrison-Lab/mcs/blob/main/.github/own-works.yml
+# and is kept in step by hand; it is not template-synced, since each child may
+# name its own sites.
 # decompose: allow the same list mcs keeps.
 urls:
   - morrison-lab.github.io
