@@ -1,0 +1,14 @@
+# Settings for gha's content-checks.yml, which runs every bundled diff-scoped
+# content check in one job (gha#1848; reference page:
+# https://morrison-lab.github.io/gha/reference/content-checks.html).
+# The checks this repository already runs through its own caller workflows
+# are off here, so none runs twice; the bundle runs the rest, and any check
+# gha adds later, with no change to this repository (gha#2440).
+defaults:
+  # `**`, not `*`: gha's matcher stops a single `*` at a `/`.
+  paths-ignore: '_extensions/**,latex-macros/**,notes/**'
+checks:
+  check-macro-expansions: false
+  check-multipart-exercises: false
+  check-new-line-breaks: false
+  check-term-links: false
