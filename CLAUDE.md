@@ -71,6 +71,9 @@ When a task needs one of these, stop and hand that step to the instructor.
 - **Student test.**
   A PR that adds or changes a homework, exam, quiz or lab, or an `exercises/` question they include, re-runs the student test on the changed items and links the report in the PR description.
   The method is in `reports/student-test/README.md`; `check-student-test-report.yml` warns when the report is missing.
+- **TA pilot.**
+  A PR that adds or changes an exam also records a timed pilot by a TA under `reports/ta-pilot/`, or names the pilot report that already covers the change.
+  The method is in `reports/ta-pilot/README.md`; the same workflow warns when the report is missing.
 - **Shared files come from the template.**
   The files listed in `.github/workflows/sync-from-template.yml` are kept identical to `Morrison-Lab/grt` by a weekly sync PR.
   Change them in grt, never here.

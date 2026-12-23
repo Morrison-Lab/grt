@@ -5,3 +5,4 @@ Instructor-only reports about the course materials. They quote questions and ans
 | Folder | Contents |
 | --- | --- |
 | `student-test/` | Simulated-student clarity tests of the homework, exams and quizzes, by date. |
+| `ta-pilot/` | Timed pilots of each exam by a TA, by date. |

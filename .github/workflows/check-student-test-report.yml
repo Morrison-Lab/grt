@@ -1,7 +1,9 @@
 # Warns when a PR changes a homework, exam, quiz, lab or exercises/ question
-# but adds no student-test report under reports/student-test/ (CLAUDE.md,
-# "Conventions"). Warn-only: a PR can pass with a note, since the report may be
-# linked from another PR; make it blocking by adding --fail to the step below.
+# but adds no student-test report under reports/student-test/, and when it
+# changes an exam but adds no TA-pilot report under reports/ta-pilot/
+# (CLAUDE.md, "Conventions"). Warn-only: a PR can pass with a note, since
+# the report may be linked from another PR; make it blocking by adding
+# --fail to the step below.
 
 name: Check student-test report
 
@@ -14,6 +16,7 @@ on:
       - "Labs/**"
       - "exercises/**"
       - "reports/student-test/**"
+      - "reports/ta-pilot/**"
       - "tools/check_student_test_report.py"
       - "tools/test_check_student_test_report.py"
       - ".github/workflows/check-student-test-report.yml"
@@ -37,7 +40,7 @@ jobs:
       - name: Self-test the checker
         run: python3 tools/test_check_student_test_report.py
 
-      - name: Flag assessments changed without a student-test report
+      - name: Flag assessments changed without their test reports
         env:
           BASE_REF: ${{ github.base_ref }}
         run: python3 tools/check_student_test_report.py --base "origin/${BASE_REF}"
