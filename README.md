@@ -74,7 +74,7 @@ They are FERPA education records, and the repository's secret and student-copy c
 | Workflow | Checks |
 | --- | --- |
 | `check-student-copy.yml` | Renders every assessment twice and fails if the student copy shows a `.sol` answer. |
-| `check-student-test-report.yml` | Warns when a PR changes an assessment but adds no student-test report. |
+| `check-student-test-report.yml` | Warns when a PR changes an assessment but adds no student-test report, or changes an exam but adds no TA-pilot report. |
 | `check-new-line-breaks.yml`, `check-typos.yml`, `check-ai-tells.yml`, `check-junk-files.yml`, `check-secrets.yml`, `lint-workflows.yml` | The lab's standard prose, spelling, junk-file, secret and workflow checks. |
 | `claude-review.yml`, `claude-bot.yml` | Automated PR review and the `@claude` agent. |
 
