@@ -14,7 +14,7 @@ Set it in document or project metadata:
 
 A missing `answer-space` key means `true`.
 An `answer-space="3in"` attribute on an exercise div sets that exercise's
-space; the attribute takes the same values, and `"0"` also means none.
+space; the attribute takes the same values, and `"0"` means none, as "false" does.
 `answer-space: false` overrides every attribute.
 
 A value that is not a TeX length, `page`, `true` or `false` stops the render.
