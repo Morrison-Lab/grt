@@ -93,7 +93,7 @@ jobs:
       # a typical Quarto render setup. use-public-rspm points
       # installs at Posit's binary mirror, so a cache miss doesn't compile
       # from source.
-      - uses: r-lib/actions/setup-r@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05 # v2.14.0
+      - uses: r-lib/actions/setup-r@1e03434f9fdf4224c0fdecbfa86c12cc9505979a # v2.14.1
         if: vars.CI_RUNNER == ''
         with:
           use-public-rspm: true
