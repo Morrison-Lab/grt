@@ -109,7 +109,7 @@ jobs:
       contains(fromJSON('["claude[bot]"]'), github.event.comment.user.login))
     # Reads the PR through the API and checks out no PR code, so the lab's
     # runner is safe here even for a fork's PR.
-    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
+    runs-on: ${{ github.event.repository.private && vars.CI_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 10
     permissions:
       actions: write        # dispatch this workflow via `gh workflow run`
@@ -258,7 +258,7 @@ jobs:
       # this repository. A `workflow_dispatch` payload names no head
       # repository, so a dispatched review, which may be of a fork's PR, runs
       # on a GitHub-hosted runner.
-      runs-on: ${{ (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) && vars.CI_RUNNER || 'ubuntu-latest' }}
+      runs-on: ${{ (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) && github.event.repository.private && vars.CI_RUNNER || 'ubuntu-latest' }}
       pr-number: ${{ github.event.pull_request.number || inputs.pr_number }}
       # Only `latex-macros` (Morrison-Lab/macros) is checked out. It is public,
       # so the callee clones it anonymously, and the reviewer can confirm that
