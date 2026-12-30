@@ -40,9 +40,10 @@ permissions:
 jobs:
   check:
     # A closing PR only needs its preview removed, which `pages` does alone.
-    # A PR from a fork is not rendered: this job runs the PR's own scripts and
-    # renders, in a private copy, on a self-hosted runner, so it runs only for a branch of
-    # this repository (the `pages` job has the same guard).
+    # A PR from a fork is not rendered: this job runs the PR's own scripts,
+    # and in a private copy it may do so on a self-hosted runner. So it runs
+    # only for a branch of this repository (the `pages` job has the same
+    # guard).
     if: >-
       github.event.action != 'closed' &&
       (github.event_name != 'pull_request' ||
@@ -65,8 +66,8 @@ jobs:
         run: git submodule update --init latex-macros
 
       # On a hosted runner the tools are installed by the actions below. A
-      # self-hosted runner has no passwordless sudo, which
-      # those actions use, so it carries Quarto, TinyTeX, R and poppler
+      # self-hosted runner has no passwordless sudo, which those actions
+      # use, so it carries Quarto, TinyTeX, R and poppler
       # already; this step checks them and puts TinyTeX on the PATH.
       - name: Use the toolchain installed on the runner
         if: runner.environment == 'self-hosted'
