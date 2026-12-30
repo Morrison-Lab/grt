@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# check-one-function-per-file: allow-multiple -- written before the rule; grt#14 plans to move it into gha
 """Check that the student copy of each assessment carries no solutions.
 
 Assessments keep each answer beside its question,
@@ -56,6 +57,8 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
+
+from misplaced_sources import misplaced_sources
 
 ROOT = Path(__file__).resolve().parent.parent
 OUTPUT = ROOT / "_output"
@@ -240,6 +243,15 @@ def main() -> int:
     if is_empty_repo():
         print("No assessments or exercises yet, so there is nothing to check.")
         return 0
+    misplaced = misplaced_sources(ROOT, ASSESSMENT_FOLDERS)
+    for path in misplaced:
+        print(
+            f"::error::{path}: this check reads an assessment only in "
+            "<folder>/<offering>/. Move it there, or start its file name with "
+            "an underscore if it is only a part that other documents include"
+        )
+    if misplaced:
+        return 1
     if not SOURCES:
         folders = ", ".join(f"{folder}/" for folder in ASSESSMENT_FOLDERS)
         print(f"::error::no assessment sources found under {folders}")
@@ -259,7 +271,9 @@ def main() -> int:
         for profile, want in (("assign", 0), ("solution", expected)):
             html = OUTPUT / profile / rel.with_suffix(".html")
             if not html.is_file():
-                failures.append(f"{html.relative_to(ROOT)} is missing; was it rendered?")
+                failures.append(
+                    f"{html.relative_to(ROOT)} is missing; is {rel} in the render list of _quarto.yml?"
+                )
                 continue
             text = html.read_text(encoding="utf-8")
             got = len(SOL_CALLOUT.findall(text))

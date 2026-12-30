@@ -66,7 +66,10 @@ When a task needs one of these, stop and hand that step to the instructor.
 
 - **Answer beside the question.**
   Each question is written once in `exercises/`, with its answer in a `.sol` div.
-  The default Quarto profile is `assign`, which hides `.sol` divs, so a bare `quarto render` produces the student copy.
+  The default Quarto profile is `assign`, which hides `.sol` divs, so a bare `quarto render` produces the student copy of each document in `_quarto.yml`'s render list.
+  An assessment outside that list prints its answers when rendered on its own, so list it before you render it.
+  `tools/check_student_copy.py` fails on an assessment that is not listed, or that is not in `<folder>/<offering>/`.
+  It skips a file whose name starts with an underscore, so use that name only for a part that other documents include.
   `quarto render --profile solution` produces the answer key.
 - **Student test.**
   A PR that adds or changes a homework, exam, quiz or lab, or an `exercises/` question they include, re-runs the student test on the changed items and links the report in the PR description.

@@ -97,12 +97,12 @@ jobs:
       SUBMODULES_TOKEN: ${{ secrets.SUBMODULES_TOKEN }}
       WORKFLOW_TOKEN: ${{ secrets.WORKFLOW_TOKEN }}
     with:
-      # The lab's self-hosted runner only for an issue, or for a PR whose head
-      # is a branch of this repository. A PR from a fork runs on a GitHub-hosted
-      # runner even when a maintainer summons the agent there, because the agent
+      # The lab's self-hosted runner only in a private repository, for an issue
+      # or for a PR whose head is a branch of it. A PR from a fork runs on a
+      # GitHub-hosted runner even when a maintainer summons the agent there, because the agent
       # checks out the fork's code. An `issue_comment` payload on a PR names no
       # head repository, so a PR comment always goes to a hosted runner.
-      runs-on: ${{ (github.event_name == 'issues' || (github.event_name == 'issue_comment' && !github.event.issue.pull_request) || github.event.pull_request.head.repo.full_name == github.repository) && vars.CI_RUNNER || 'ubuntu-latest' }}
+      runs-on: ${{ (github.event_name == 'issues' || (github.event_name == 'issue_comment' && !github.event.issue.pull_request) || github.event.pull_request.head.repo.full_name == github.repository) && github.event.repository.private && vars.CI_RUNNER || 'ubuntu-latest' }}
       setup-r: false
       install-quarto: false
       eager-pr: true
