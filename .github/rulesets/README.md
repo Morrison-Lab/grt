@@ -21,7 +21,7 @@ Requirements:
 
 ## What's enforced (`main.json`)
 
-`main.json` is the shared `base.json` from `Morrison-Lab/ai-config` (`examples/branch-rulesets/`), the same shape `mlg` uses.
+`main.json` is a copy of the shared [`base.json`](https://github.com/Morrison-Lab/ai-config/blob/main/examples/branch-rulesets/base.json) from `Morrison-Lab/ai-config`, with its `name` set to `main` instead of `protect-default-branch`.
 It applies to the default branch:
 
 - **Required PR before merging**: no direct pushes to the default branch.
