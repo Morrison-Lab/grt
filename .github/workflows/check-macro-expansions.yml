@@ -20,8 +20,8 @@ jobs:
       contents: read
     uses: Morrison-Lab/gha/.github/workflows/check-macro-expansions.yml@v3
     with:
-      # Run on the lab's self-hosted runners, except a PR from a fork: grt is
-      # public, and a fork's code must never run on a lab runner.
+      # A private copy runs on the lab's self-hosted runners, except a PR from a
+      # fork. A public repository, such as grt, never does.
       runs-on: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && github.event.repository.private && vars.CI_RUNNER || 'ubuntu-latest' }}
       # The check reads the macro definitions from this submodule.
       submodule-paths: 'latex-macros'

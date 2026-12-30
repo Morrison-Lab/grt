@@ -26,8 +26,8 @@ permissions:
 
 jobs:
   check:
-    # A PR from a fork is not run: this job executes the PR's own scripts on a
-    # private self-hosted runner, so it runs only for a branch of this repository.
+    # A PR from a fork is not run: this job executes the PR's own scripts, in a
+    # private copy on a self-hosted runner, so it runs only for a branch of this repository.
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && github.event.repository.private && vars.CI_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 5

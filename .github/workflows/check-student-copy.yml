@@ -41,7 +41,7 @@ jobs:
   check:
     # A closing PR only needs its preview removed, which `pages` does alone.
     # A PR from a fork is not rendered: this job runs the PR's own scripts and
-    # renders on a private self-hosted runner, so it runs only for a branch of
+    # renders, in a private copy, on a self-hosted runner, so it runs only for a branch of
     # this repository (the `pages` job has the same guard).
     if: >-
       github.event.action != 'closed' &&
@@ -65,11 +65,11 @@ jobs:
         run: git submodule update --init latex-macros
 
       # On a hosted runner the tools are installed by the actions below. A
-      # self-hosted runner (vars.CI_RUNNER set) has no passwordless sudo, which
+      # self-hosted runner has no passwordless sudo, which
       # those actions use, so it carries Quarto, TinyTeX, R and poppler
       # already; this step checks them and puts TinyTeX on the PATH.
       - name: Use the toolchain installed on the runner
-        if: vars.CI_RUNNER != ''
+        if: runner.environment == 'self-hosted'
         run: |
           set -eu
           want=1.10.18 # keep equal to the version in the setup step below
@@ -84,7 +84,7 @@ jobs:
           echo "$HOME/.TinyTeX/bin/x86_64-linux" >> "$GITHUB_PATH"
 
       - uses: quarto-dev/quarto-actions/setup@8a96df13519ee81fd526f2dfca5962811136661b # v2.2.0
-        if: vars.CI_RUNNER == ''
+        if: runner.environment != 'self-hosted'
         with:
           version: 1.10.18
           tinytex: true
@@ -94,7 +94,7 @@ jobs:
       # installs at Posit's binary mirror, so a cache miss doesn't compile
       # from source.
       - uses: r-lib/actions/setup-r@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05 # v2.14.0
-        if: vars.CI_RUNNER == ''
+        if: runner.environment != 'self-hosted'
         with:
           use-public-rspm: true
 
@@ -104,7 +104,7 @@ jobs:
       - if: hashFiles('renv.lock') != ''
         uses: r-lib/actions/setup-renv@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05 # v2.14.0
         env:
-          USE_BUNDLED_LIBUV: ${{ vars.CI_RUNNER != '' && '1' || '' }}
+          USE_BUNDLED_LIBUV: ${{ runner.environment == 'self-hosted' && '1' || '' }}
 
       - name: Test the Pages guard
         run: bash tools/test_pages_guard.sh
@@ -128,7 +128,7 @@ jobs:
         run: shopt -s nullglob; for f in exercises/*/_exr-*.qmd; do quarto render "$f" --to html; done
 
       - name: Install poppler-utils for PDF verification
-        if: vars.CI_RUNNER == ''
+        if: runner.environment != 'self-hosted'
         run: sudo apt-get update && sudo apt-get install -y poppler-utils
 
       - name: Check every render

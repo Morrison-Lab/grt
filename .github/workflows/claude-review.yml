@@ -107,8 +107,8 @@ jobs:
       startsWith(github.event.comment.body, '/review') &&
       (contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association) ||
       contains(fromJSON('["claude[bot]"]'), github.event.comment.user.login))
-    # Reads the PR through the API and checks out no PR code, so the lab's
-    # runner is safe here even for a fork's PR.
+    # Reads the PR through the API and checks out no PR code, so in a private
+    # repository the lab's runner is safe here even for a fork's PR.
     runs-on: ${{ github.event.repository.private && vars.CI_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 10
     permissions:
@@ -254,8 +254,8 @@ jobs:
       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
       SUBMODULES_TOKEN: ${{ secrets.SUBMODULES_TOKEN }}
     with:
-      # The lab's self-hosted runner only for a PR whose head is a branch of
-      # this repository. A `workflow_dispatch` payload names no head
+      # The lab's self-hosted runner only in a private repository, for a PR
+      # whose head is a branch of it. A `workflow_dispatch` payload names no head
       # repository, so a dispatched review, which may be of a fork's PR, runs
       # on a GitHub-hosted runner.
       runs-on: ${{ (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) && github.event.repository.private && vars.CI_RUNNER || 'ubuntu-latest' }}
