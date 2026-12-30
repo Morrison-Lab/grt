@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# check-one-function-per-file: allow-multiple -- written before the rule; grt#14 plans to move it into gha
 """Check that the student copy of each assessment carries no solutions.
 
 Assessments keep each answer beside its question,
@@ -57,6 +58,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+from misplaced_sources import misplaced_sources
+
 ROOT = Path(__file__).resolve().parent.parent
 OUTPUT = ROOT / "_output"
 ASSESSMENT_FOLDERS = ("Handouts", "Homework", "Quizzes", "Exams", "Labs")
@@ -70,29 +73,6 @@ SOURCES = [
     for folder in ASSESSMENT_FOLDERS
     for path in sorted((ROOT / folder).glob("*/[!_]*.qmd"))
 ]
-
-
-def misplaced_sources(root: Path) -> list[Path]:
-    """Documents that no other check here would look at.
-
-    An assessment lives at <folder>/<offering>/<name>.qmd, and SOURCES reads
-    only that depth. A document elsewhere, such as Exams/final.qmd, would
-    render with its answers and pass unnoticed (grt#22). An underscore at the
-    start of a file or directory name marks a draft or an include, which
-    Quarto's website render skips.
-    """
-    documents = [
-        path.relative_to(root)
-        for folder in ASSESSMENT_FOLDERS
-        for path in sorted((root / folder).rglob("*.qmd"))
-    ]
-    return [
-        path
-        for path in documents
-        if len(path.parts) != 3
-        and not any(part.startswith("_") for part in path.parts)
-    ]
-
 
 INCLUDE = re.compile(r"^\s*\{\{<\s*include\s+(\S+)\s*>\}\}\s*$")
 FRAGMENTS = sorted((ROOT / "exercises").glob("*/_exr-*.qmd"))
@@ -258,25 +238,16 @@ def is_empty_repo() -> bool:
     )
 
 
-def unrendered(output: Path, source: Path) -> str:
-    """The message for a render that is missing, most often an unlisted source."""
-    return (
-        f"{output.relative_to(ROOT)} is missing; "
-        f"is {source} in the render list of _quarto.yml?"
-    )
-
-
 def main() -> int:
     render_check = "--fragments" in sys.argv[1:]
     if is_empty_repo():
         print("No assessments or exercises yet, so there is nothing to check.")
         return 0
-    misplaced = misplaced_sources(ROOT)
+    misplaced = misplaced_sources(ROOT, ASSESSMENT_FOLDERS)
     for path in misplaced:
         print(
-            f"::error::{path}: an assessment goes in <folder>/<offering>/, the only "
-            "place this check reads. Move it there, or start its name with an "
-            "underscore while it is a draft"
+            f"::error::{path}: this check reads an assessment only in "
+            "<folder>/<offering>/, so move it there"
         )
     if misplaced:
         return 1
@@ -299,7 +270,9 @@ def main() -> int:
         for profile, want in (("assign", 0), ("solution", expected)):
             html = OUTPUT / profile / rel.with_suffix(".html")
             if not html.is_file():
-                failures.append(unrendered(html, rel))
+                failures.append(
+                    f"{html.relative_to(ROOT)} is missing; is {rel} in the render list of _quarto.yml?"
+                )
                 continue
             text = html.read_text(encoding="utf-8")
             got = len(SOL_CALLOUT.findall(text))
@@ -324,7 +297,9 @@ def main() -> int:
                 )
             pdf = OUTPUT / profile / rel.with_suffix(".pdf")
             if not pdf.is_file():
-                failures.append(unrendered(pdf, rel))
+                failures.append(
+                    f"{pdf.relative_to(ROOT)} is missing; is {rel} in the render list of _quarto.yml?"
+                )
             elif pdf.stat().st_size == 0:
                 failures.append(f"{pdf.relative_to(ROOT)} is empty")
             else:
