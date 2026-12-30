@@ -36,7 +36,11 @@ class MisplacedAssessments(unittest.TestCase):
 
     def test_included_part_is_not_an_assessment(self):
         self.assertEqual(self.misplaced("Exams/_intro.qmd"), [])
-        self.assertEqual(self.misplaced("Labs/2026-fall-x/_parts/a.qmd"), [])
+        self.assertEqual(self.misplaced("Labs/2026-fall-x/parts/_a.qmd"), [])
+
+    def test_underscore_on_a_directory_does_not_exempt_its_files(self):
+        name = "Labs/2026-fall-x/_parts/a.qmd"
+        self.assertEqual(self.misplaced(name), [name])
 
     def test_other_folders_are_not_assessments(self):
         self.assertEqual(self.misplaced("Surveys/start.qmd"), [])

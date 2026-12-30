@@ -247,7 +247,8 @@ def main() -> int:
     for path in misplaced:
         print(
             f"::error::{path}: this check reads an assessment only in "
-            "<folder>/<offering>/, so move it there"
+            "<folder>/<offering>/. Move it there, or start its file name with "
+            "an underscore if it is only a part that other documents include"
         )
     if misplaced:
         return 1
@@ -297,9 +298,7 @@ def main() -> int:
                 )
             pdf = OUTPUT / profile / rel.with_suffix(".pdf")
             if not pdf.is_file():
-                failures.append(
-                    f"{pdf.relative_to(ROOT)} is missing; is {rel} in the render list of _quarto.yml?"
-                )
+                failures.append(f"{pdf.relative_to(ROOT)} is missing; was it rendered?")
             elif pdf.stat().st_size == 0:
                 failures.append(f"{pdf.relative_to(ROOT)} is empty")
             else:
